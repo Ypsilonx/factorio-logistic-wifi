@@ -1,0 +1,10 @@
+{
+  "name": "logistic-wifi",
+  "version": "0.1.0",
+  "title": "Logistic Wi-Fi",
+  "author": "Ypsilonx; based on work by ceresward and enragedbaldrick",
+  "description": "Splits overlapping roboport coverage into separate logistic networks. Based on Logistic Network Channels by ceresward and its Factorio 2.1 fork by enragedbaldrick.",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.0", "! LogiNetChannels", "! loginetchannels-21"],
+  "migrates_from": ["loginetchannels-21", "LogiNetChannels"]
+}

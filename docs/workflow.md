@@ -1,0 +1,67 @@
+# Jak se s Wi-Fi hraje
+
+Popis cílového chování z pohledu hráče. Technické řešení je v `docs/specs/2026-12-30-wifi-zony-design.md`,
+co z toho už existuje, říká `STATUS.md`.
+
+## Základní pravidla
+
+1. Běžné roboporty tvoří jedno velké **pole**. V něm jsou společní roboti a společný sklad.
+2. **Wi-Fi** vznikne postavením vysílače uvnitř pole. Wi-Fi může být víc a mohou se překrývat.
+3. Bedna i robot patří vždy **právě jedné síti**: poli, nebo jedné Wi-Fi. **Nerozhoduje, kde bedna stojí, ale které
+   síti patří.** Nová bedna patří poli, do Wi-Fi ji přepne hráč.
+4. **Co má být pro všechny, nech v poli. Do Wi-Fi přepni jen to, co má být pouze pro ni.**
+
+![Jedno pole a tři Wi-Fi](img/wifi-prehled.jpg)
+
+## Bedny
+
+| Bedna | Patří | Kdo ji obsluhuje |
+|---|---|---|
+| nabízející, skladová (výchozí) | poli | roboti pole; přes vysílače zásobuje i všechny Wi-Fi |
+| nabízející přepnutá do Wi-Fi | té Wi-Fi | jen její roboti, pole ji nevidí |
+| poptávková (výchozí) | poli | roboti pole |
+| poptávková přepnutá do Wi-Fi | té Wi-Fi | jen její roboti |
+
+Bedna přepnutá do Wi-Fi má značku v barvě své sítě.
+
+## Suroviny z pole do Wi-Fi
+
+![Dvě cesty surovin](img/wifi-detail.jpg)
+
+- **Automaticky přes vysílač (1 → 2):** vysílač zjistí, co bednám jeho Wi-Fi chybí, objedná to z pole a roboti Wi-Fi
+  to rozvezou.
+- **Vlastní přechod (A → B):** poptávková bedna pole → překladač → nabízející bedna Wi-Fi. Hodí se, když chce hráč
+  mít zásobu Wi-Fi pod kontrolou.
+
+## Z Wi-Fi zpět do pole
+
+- Výrobky pro všechny dávej do nabízející bedny, která patří **poli**, i když stojí uprostřed Wi-Fi.
+- Zboží z bedny Wi-Fi vrátí obrácený přechod: bedna Wi-Fi → překladač → nabízející bedna pole.
+
+## Roboti
+
+- Parkují v roboportech pole. Wi-Fi si řekne o počet (např. `stavební robot = 50`), volní roboti přiletí a začnou
+  pracovat. Po zrušení požadavku dokončí práci a odletí zpět nebo do jiné Wi-Fi.
+- Volitelně má vysílač **stálé roboty**, kteří v něm zůstanou natrvalo.
+- Když roboti nestačí, dostane je dřív Wi-Fi s vyšší prioritou.
+- Nabíjejí se ve vysílači a ve Wi-Fi nabíječkách, ne v roboportech pole.
+- Signály „Stavět“ a „Bourat“ s prioritou určí, která Wi-Fi staví a bourá.
+
+## Příklad: výroba ozubených kol
+
+1. V poli je sklad železa v běžných nabízejících bednách.
+2. Hráč postaví vysílač „Výroba“ a pošle mu signál `logistický robot = 20`.
+3. U továrny postaví poptávkovou bednu na 300 železa a přepne ji na „Výrobu“.
+4. Vysílač železo objedná z pole a roboti „Výroby“ ho dovezou k továrně.
+5. Hotová kola dá překladač do nabízející bedny, která zůstala v poli. Jsou k dispozici všem.
+
+## Příklad: oprava zdi při poplachu
+
+1. „Zeď“ má normálně 0 robotů.
+2. Poplach pošle na vysílač `stavební robot = 50` a `Stavět = 10`.
+3. Roboti přiletí, opraví zeď a po skončení poplachu odletí zpět do pole.
+
+## K dořešení jednotlivě
+
+- Vlaky: vykládka a nakládka ve Wi-Fi, komu patří bedny ve stanici.
+- Další situace doplňovat sem, jakmile se k nim dostaneme.

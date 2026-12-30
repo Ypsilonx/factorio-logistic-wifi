@@ -111,7 +111,7 @@ if [ "$VARIANT" != "mods" ]; then
   fi
   BENCH_SAVE="$RUN_W/write-data/saves/_autosave-lw-saved.zip"
 fi
-"$FACTORIO" "${ARGS[@]}" --benchmark "$BENCH_SAVE" --benchmark-ticks 1500 --disable-audio > "$RUN/bench.log" 2>&1 || true
+"$FACTORIO" "${ARGS[@]}" --benchmark "$BENCH_SAVE" --benchmark-ticks 4000 --disable-audio > "$RUN/bench.log" 2>&1 || true
 cat "$RUN/server.log" "$RUN/bench.log" | grep -E "LW-TEST|Error" | sed 's/.*LW-TEST/LW-TEST/'
 # Souhrn může být už v server.log – testy kratší než runner.SAVE_TICK doběhnou ve fázi 1.
 cat "$RUN/server.log" "$RUN/bench.log" | grep -q "LW-TEST DONE pass=[0-9]* fail=0 "

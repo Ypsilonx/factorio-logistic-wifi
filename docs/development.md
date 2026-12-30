@@ -13,7 +13,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Integrační testy | `bash tools/run-tests.sh vanilla` / `space-age` (mohou běžet souběžně) |
 | Kompatibilita s jinými mody | `bash tools/run-tests.sh mods <mod>…` (potřebuje `cases/compat.lua`, zatím chybí) |
 | Sestavit zip | `bash tools/package.sh` |
-| Sprity vysílače | `blender -b --factory-startup --python blender/build_sprites.py -- --draft` (náhled ~20 s, `blender/renders/preview.png`), `--entity` (jen budova), bez přepínače vše (~3,5 min) |
+| Sprity vysílače | `blender -b --factory-startup --python blender/build_sprites.py -- --draft` (náhled ~20 s, `blender/renders/preview.png`), `--entity` (jen budova), `--charger` (nabíječka, ~35 s), bez přepínače vše (~3,5 min) |
 | Obrázky a GIF pro mod portál | `bash tools/portal-shots.sh` → `docs/portal/` (scény v `tools/portal-shots/control.lua`) |
 | Vydat | `bash tools/publish.sh [--new] [--details] [--dry-run]` |
 
@@ -26,6 +26,8 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Největší obsah oblasti | `logistic-wifi/settings.lua`, `logistic-wifi-max-area` |
 | Barvy obrysu oblasti | `logistic-wifi/scripts/area_gui.lua`, `COLOR_OK`, `COLOR_BAD` |
 | Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
+| Kolik balíků jednoho předmětu se objedná najednou | `logistic-wifi/scripts/supply.lua`, `MAX_STACKS` |
+| Tvar a cena nabíječky | `blender/lw_charger.py`, `logistic-wifi/prototypes/charger.lua` |
 | Kolik robotů se přesune za sekundu, jak často se čte signál | `logistic-wifi/scripts/robots.lua`, `MAX_PER_STEP`; `commands.lua`, `STEP`, `SLOTS` |
 | Rychlost pulzování světla | `logistic-wifi/prototypes/transmitter.lua`, `PULSE_SECONDS` |
 | Síla pulzu a zpoždění oblouků (pak nový render, asi 3,5 min) | `blender/build_sprites.py`, `PULSE_LOW`, `IDLE_GLOW`, `PULSE_LAG` |

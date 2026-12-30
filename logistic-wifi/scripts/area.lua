@@ -3,7 +3,6 @@
 --- Čistá logika bez API hry (jednotkové testy v tests/unit/test_area.lua).
 local M = {}
 
-M.CELL_PREFIX = "logistic-wifi-cell-"
 -- Laditelné hodnoty
 M.MIN_SIDE = 3       -- nejkratší strana; vysílač 2×2 se do ní musí vejít
 M.MAX_SIDE = 100     -- nejdelší strana (omezuje počet dílků)
@@ -75,10 +74,5 @@ function M.cover(rect)
   end
   return side, centers
 end
-
---- Je to jméno neviditelného dílku?
---- @param name string
---- @return boolean
-function M.is_cell(name) return string.sub(name, 1, #M.CELL_PREFIX) == M.CELL_PREFIX end
 
 return M

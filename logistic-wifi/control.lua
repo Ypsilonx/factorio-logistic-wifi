@@ -12,7 +12,7 @@ local guis = require("control.guis")
 local channels = require("control.channels")
 local badges = require("control.badges")
 local zones = require("scripts.zones")
-local area = require("scripts.area")
+local hidden = require("scripts.hidden")
 local area_gui = require("scripts.area_gui")
 local commands = require("scripts.commands")
 
@@ -53,7 +53,7 @@ local function has_logistic_channels(entity)
     end
 
     return entity and entity.type ~= "character"
-        and not area.is_cell(entity.name)
+        and not hidden.is_hidden(entity.name)
         and is_channel_tech_researched(entity.force)
         and is_logistics_entity(entity)
 end
@@ -599,10 +599,16 @@ script.on_event(defines.events.on_tick,
 
 zones.setup({ set_channel = set_channel })
 
-local transmitter_filter = {{ filter = "name", name = zones.TRANSMITTER }}
+local built_filter = {{ filter = "name", name = zones.TRANSMITTER }, { filter = "name", name = zones.CHARGER }}
+
+--- Postavená budova modu.
+local function on_built(event)
+    if event.entity.name == zones.CHARGER then zones.on_charger_built(event.entity) else zones.on_built(event.entity) end
+end
+
 for _, event_name in pairs({ "on_built_entity", "on_robot_built_entity", "on_space_platform_built_entity",
     "script_raised_built", "script_raised_revive" }) do
-    script.on_event(defines.events[event_name], function(event) zones.on_built(event.entity) end, transmitter_filter)
+    script.on_event(defines.events[event_name], on_built, built_filter)
 end
 script.on_event(defines.events.on_entity_cloned, function(event) zones.on_cloned(event.source, event.destination) end)
 script.on_event(defines.events.on_object_destroyed, function(event) zones.on_destroyed(event.useful_id) end)

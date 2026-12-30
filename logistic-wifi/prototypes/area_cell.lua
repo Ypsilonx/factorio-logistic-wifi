@@ -1,9 +1,10 @@
 --- Neviditelné čtvercové dílky, ze kterých se skládá obdélníková Wi-Fi oblast. Jeden prototyp na každou délku strany.
 local area = require("scripts.area")
+local hidden = require("scripts.hidden")
 
 for side = area.MIN_SIDE, area.MAX_CELL do
   local cell = table.deepcopy(data.raw.roboport.roboport)
-  cell.name = area.CELL_PREFIX .. side
+  cell.name = hidden.CELL_PREFIX .. side
   cell.localised_name = { "entity-name.logistic-wifi-transmitter" }
   cell.hidden = true
   cell.hidden_in_factoriopedia = true
@@ -12,7 +13,7 @@ for side = area.MIN_SIDE, area.MAX_CELL do
   cell.selectable_in_game = false
   cell.collision_mask = { layers = {} }
   cell.collision_box = { { -0.1, -0.1 }, { 0.1, 0.1 } }
-  cell.selection_box = nil
+  cell.selection_box, cell.selection_priority = hidden.SELECTION_BOX, hidden.SELECTION_PRIORITY
   cell.minable, cell.fast_replaceable_group, cell.next_upgrade = nil, nil, nil
   cell.corpse, cell.dying_explosion, cell.water_reflection, cell.circuit_connector = nil, nil, nil, nil
   cell.working_sound, cell.open_sound, cell.close_sound = nil, nil, nil

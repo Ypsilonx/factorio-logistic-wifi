@@ -5,9 +5,11 @@ svislé tvary čelem ke kameře se ze stejného důvodu protahují × √2 v ose
 """
 
 import math
+from types import SimpleNamespace
 
 import bpy
 
+import lw_charger
 import lw_materials as M
 
 S2 = math.sqrt(2.0)
@@ -48,8 +50,8 @@ def _materials():
     }
 
 
-def build(collection):
-    """Postaví model do kolekce.
+def build(collection, variant="transmitter"):
+    """Postaví model do kolekce; varianta "charger" je nabíječka z lw_charger.py.
 
     Vrátí slovník: parts (všechny díly), doors [(díl, směr −1/1)], glow {skupina: díly}, chargers (špičky ramen, xyz ve světě).
     """
@@ -88,10 +90,10 @@ def build(collection):
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         return add(obj, material, bevel)
 
-    def cyl(x, y, z, r1, r2, h, material, sides=32, bevel=0.012):
+    def cyl(x, y, z, r1, r2, h, material, sides=32, bevel=0.012, group="ring"):
         """Válec nebo komolý kužel se spodní stranou ve výšce z."""
         bpy.ops.mesh.primitive_cone_add(vertices=sides, radius1=r1, radius2=r2, depth=h, location=(x, y, z + h / 2))
-        return add(bpy.context.active_object, material, bevel, smooth=sides > 12)
+        return add(bpy.context.active_object, material, bevel, smooth=sides > 12, group=group)
 
     def tube(points, radius, material, group="ring"):
         """Trubka nebo kabel vedený body (poly křivka převedená na síť)."""
@@ -122,6 +124,10 @@ def build(collection):
     def ring(r, z, thickness, material, start=0, end=360, center=(0.0, 0.0)):
         """Trubka stočená do oblouku nebo celého kruhu."""
         return tube([(*polar(r, a, center), z) for a in range(start, end + 1, 5)], thickness, material)
+
+    if variant == "charger":
+        lw_charger.build(SimpleNamespace(box=box, cyl=cyl, tube=tube, ring=ring, polar=polar), chargers)
+        return {"parts": parts, "doors": doors, "glow": glow, "chargers": chargers}
 
     hx, hy = HATCH
     # Řezné válce: šachta skrz podstavec a výřez, ve kterém jsou vidět dvířka

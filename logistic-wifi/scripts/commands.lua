@@ -1,5 +1,6 @@
 --- Příkazy z obvodové sítě: jednou za sekundu přečte dráty vysílače a předá požadavky dál.
 local robots = require("scripts.robots")
+local supply = require("scripts.supply")
 
 local M = {}
 
@@ -34,7 +35,10 @@ end
 function M.on_step(tick)
   local slot = (tick / M.STEP) % SLOTS
   for unit_number, zone in pairs(storage.zones) do
-    if unit_number % SLOTS == slot and zone.entity.valid then robots.update(zone, wanted_robots(zone.entity)) end
+    if unit_number % SLOTS == slot and zone.entity.valid then
+      robots.update(zone, wanted_robots(zone.entity))
+      supply.update(zone)
+    end
   end
 end
 

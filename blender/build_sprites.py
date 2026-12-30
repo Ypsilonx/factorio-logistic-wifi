@@ -1,7 +1,8 @@
 """Model Wi-Fi vysílače a render spritů pro Factorio.
 
-Spuštění: blender -b --factory-startup --python blender/build_sprites.py [-- --draft | --entity]
-(--draft = méně vzorků, jen kontrolní náhled bez zápisu do modu; --entity = jen sprity budovy, bez ikon a náhledu)
+Spuštění: blender -b --factory-startup --python blender/build_sprites.py [-- --draft | --entity | --charger]
+(--draft = méně vzorků, jen kontrolní náhled bez zápisu do modu; --entity = jen sprity vysílače, bez ikon a náhledu,
+--charger = místo vysílače nabíječka: charger-{base,shadow,pulse}.png, ikona a prototypes/charger_sprites.lua)
 
 Výstupy: graphics/entity/transmitter-{base,shadow,door,pulse}.png (door a pulse jsou pásy snímků animace), graphics/{icons,technology}/transmitter.png, thumbnail.png a
 prototypes/transmitter_sprites.lua (rozměry, posuny a místa nabíjení spočítané z renderu, needitovat ručně).
@@ -23,6 +24,7 @@ WORK = HERE / "renders"
 GAME = Path(os.environ.get("FACTORIO_DATA", "C:/STEAM/steamapps/common/Factorio/data"))
 DRAFT = "--draft" in sys.argv
 ENTITY_ONLY = "--entity" in sys.argv
+CHARGER = "--charger" in sys.argv
 sys.path.insert(0, str(HERE))
 for _name in list(sys.modules):
     _file = getattr(sys.modules[_name], "__file__", None)
@@ -41,6 +43,7 @@ PULSE_LOW = 0.25                   # nejslabší svit (0 = úplně zhasne)
 PULSE_LAG = 0.09                   # zpoždění každého dalšího oblouku, část pulzu (0 = vše naráz)
 IDLE_GLOW = 0.35                   # svit namalovaný přímo v budově, pod pulzující vrstvou
 COLUMNS = 8
+CHARGE_LIFT = 1.3                  # hra kreslí nabíjené roboty ve výšce; o tolik dlaždic se místa nabíjení posunou dolů
 
 
 def setup_view(scene):
@@ -106,12 +109,12 @@ def door_frames(scene, model, ground):
 def pulse_frames(scene, model, ground):
     """Snímky pulzující záře: vlna jde od bodu přes oblouky ven, ostatní světla pulzují s bodem."""
     lags = {"ring": 0, "dot": 0, "arc1": 1, "arc2": 2, "arc3": 3}
-    layers = {name: render_layer(scene, name, model, ground) for name in lags}
+    layers = {name: render_layer(scene, name, model, ground) for name in lags if name in model["glow"]}
     frames = []
     for i in range(PULSE_FRAMES):
         frame = np.zeros_like(layers["dot"])
-        for name, lag in lags.items():
-            wave = 0.5 + 0.5 * math.cos(2 * math.pi * (i / PULSE_FRAMES - lag * PULSE_LAG))
+        for name in layers:
+            wave = 0.5 + 0.5 * math.cos(2 * math.pi * (i / PULSE_FRAMES - lags[name] * PULSE_LAG))
             layer = layers[name].copy()
             layer[..., 3] *= PULSE_LOW + (1 - PULSE_LOW) * wave
             stronger = layer[..., 3] > frame[..., 3]
@@ -161,7 +164,7 @@ def preview(stages):
     R.save_pixels(canvas, str(WORK / "preview.png"))
 
 
-def write_lua(sprites, camera, scene, chargers):
+def write_lua(sprites, camera, scene, chargers, file_name="transmitter_sprites.lua"):
     """Zapíše rozměry a posuny vrstev a místa nabíjení (ve hře scale 0.5 → posun v dlaždicích = px / 64)."""
     lines = ["--- Vygenerováno skriptem blender/build_sprites.py, needitovat ručně.", "return {"]
     for name, s in sprites.items():
@@ -169,8 +172,8 @@ def write_lua(sprites, camera, scene, chargers):
         frames = f", frame_count = {s['frames']}, line_length = {min(COLUMNS, s['frames'])}" if s["frames"] > 1 else ""
         lines.append(f"  {name} = {{ width = {w}, height = {h}, shift = {{ {dx / PPT:.4f}, {dy / PPT:.4f} }}{frames} }},")
     points = [R.to_game(scene, camera, CFG["camera"]["frame_tiles"], p) for p in chargers]
-    lines.append("  chargers = { " + ", ".join(f"{{ {x:.3f}, {y:.3f} }}" for x, y in points) + " },")
-    (MOD / "prototypes/transmitter_sprites.lua").write_text("\n".join(lines + ["}", ""]), encoding="utf-8", newline="\n")
+    lines.append("  chargers = { " + ", ".join(f"{{ {x:.3f}, {y + CHARGE_LIFT:.3f} }}" for x, y in points) + " },")
+    (MOD / "prototypes" / file_name).write_text("\n".join(lines + ["}", ""]), encoding="utf-8", newline="\n")
 
 
 def render_square(scene, camera, px, tiles, center_tiles, model, ground):
@@ -181,6 +184,21 @@ def render_square(scene, camera, px, tiles, center_tiles, model, ground):
     return {n: render_layer(scene, n, model, ground) for n in ("closed", "shadow")}
 
 
+def build_charger(scene, camera, model, ground):
+    """Sprity a ikona nabíječky."""
+    base, shadow = (render_layer(scene, n, model, ground) for n in ("base", "shadow"))
+    pulse = pulse_frames(scene, model, ground)
+    preview([(shadow, base, pulse[0]), (shadow, base, pulse[PULSE_FRAMES // 2])])
+    sprites = {"base": sheet([base]), "shadow": sheet([shadow]), "pulse": sheet(pulse)}
+    if DRAFT:
+        return
+    for name, s in sprites.items():
+        R.save_pixels(s["image"], str(MOD / f"graphics/entity/charger-{name}.png"))
+    write_lua(sprites, camera, scene, model["chargers"], "charger_sprites.lua")
+    icon = render_square(scene, camera, 64, 1.55, 0.36, model, ground)
+    R.save_pixels(icon["closed"], str(MOD / "graphics/icons/charger.png"))
+
+
 def main():
     """Postaví scénu, vyrenderuje vrstvy a zapíše výstupy."""
     WORK.mkdir(exist_ok=True)
@@ -189,11 +207,14 @@ def main():
         bpy.data.objects.remove(obj, do_unlink=True)
     collection = bpy.data.collections.new("LW_Transmitter")
     scene.collection.children.link(collection)
-    model = lw_model.build(collection)
+    model = lw_model.build(collection, "charger" if CHARGER else "transmitter")
     ground = R.add_shadow_catcher(collection)
     camera = setup_view(scene)
     R.SAMPLES = 24 if DRAFT else R.SAMPLES
     R.setup_render(scene, int(CFG["camera"]["frame_tiles"] * PPT))
+    if CHARGER:
+        build_charger(scene, camera, model, ground)
+        return
     base, shadow = (render_layer(scene, n, model, ground) for n in ("base", "shadow"))
     doors, pulse = door_frames(scene, model, ground), pulse_frames(scene, model, ground)
     preview([(shadow, base, doors[0], pulse[0]), (shadow, base, doors[len(doors) // 2], pulse[PULSE_FRAMES // 4]),

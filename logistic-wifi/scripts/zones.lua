@@ -2,11 +2,14 @@
 --- Číslo sítě se neukládá, je vždy dané stranou (force) vysílače.
 local channels = require("control.channels")
 local area = require("scripts.area")
+local hidden = require("scripts.hidden")
 local robots = require("scripts.robots")
+local supply = require("scripts.supply")
 
 local M = {}
 
 M.TRANSMITTER = "logistic-wifi-transmitter"
+M.CHARGER = "logistic-wifi-charger"
 M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 
 --- @class WifiZone
@@ -17,6 +20,8 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field incoming LuaEntity[] půjčení roboti, kteří do zóny teprve letí
 --- @field force_name string strana vysílače; po jeho zániku se podle ní dohledají letící roboti
 --- @field surface LuaSurface
+--- @field stores table<string, LuaEntity> skryté bedny intake, outlet a back (scripts/supply.lua)
+--- @field request_signature string|nil naposledy zapsaná objednávka
 
 --- Přepnutí entity do sítě; dodá control.lua, kde je převzatá logika sítí.
 --- @type fun(entity: LuaEntity, channel: integer)
@@ -51,7 +56,7 @@ local function rebuild_cells(zone)
   local side, centers = area.cover(area.rectangle(zone.area, zone.entity.position))
   zone.cells = {}
   for i, position in ipairs(centers) do
-    local cell = zone.entity.surface.create_entity({ name = area.CELL_PREFIX .. side, position = position, force = zone.entity.force })
+    local cell = zone.entity.surface.create_entity({ name = hidden.CELL_PREFIX .. side, position = position, force = zone.entity.force })
     cell.destructible = false
     zone.cells[i] = cell
   end
@@ -94,6 +99,7 @@ local function complete(zone)
   zone.incoming = zone.incoming or {}
   zone.force_name = zone.entity.force.name
   zone.surface = zone.entity.surface
+  supply.ensure(zone)
 end
 
 --- Přeřadí letící roboty zóny, pokud její síť na tomto povrchu nepoužívá jiný vysílač.
@@ -109,6 +115,7 @@ function M.init_storage()
   storage.zones = storage.zones or {}
   for unit_number, zone in pairs(storage.zones) do
     if not zone.entity.valid then
+      supply.remove(zone)
       destroy_cells(zone.cells)
       storage.zones[unit_number] = nil
     else
@@ -166,11 +173,31 @@ function M.on_built(entity, wanted)
   rebuild_cells(zone)
 end
 
---- Klonování: dílky si klon staví sám, proto se zkopírované zahodí; vysílač převezme oblast originálu.
+--- Postavená nabíječka se připojí k zóně, v jejíž oblasti stojí; v překryvu k nejbližšímu vysílači.
+--- @param entity LuaEntity
+function M.on_charger_built(entity)
+  local base_name, channel = channels.parse_force_name(entity.force.name)
+  if channel then return end
+  local position, best, best_distance = entity.position, nil, nil
+  for _, zone in pairs(storage.zones) do
+    local owner = zone.entity
+    if owner.valid and owner.surface == entity.surface and channels.parse_force_name(owner.force.name) == base_name then
+      local rect = area.rectangle(zone.area, owner.position)
+      if position.x > rect.left and position.x < rect.right and position.y > rect.top and position.y < rect.bottom then
+        local dx, dy = position.x - owner.position.x, position.y - owner.position.y
+        local distance = dx * dx + dy * dy
+        if not best or distance < best_distance then best, best_distance = owner, distance end
+      end
+    end
+  end
+  if best then entity.force = best.force else entity.force.print({ "logistic-wifi.charger-outside" }) end
+end
+
+--- Klonování: dílky a skryté bedny si klon staví sám, proto se zkopírované zahodí; vysílač převezme oblast originálu.
 --- @param source LuaEntity
 --- @param destination LuaEntity
 function M.on_cloned(source, destination)
-  if area.is_cell(destination.name) then
+  if hidden.is_hidden(destination.name) then
     destination.destroy()
   elseif destination.name == M.TRANSMITTER then
     local original = M.get(source)
@@ -188,6 +215,7 @@ function M.on_channel_changed(entity)
   if zone and zone.force_name ~= entity.force.name then
     release_flying(zone, entity.force.name)
     zone.force_name = entity.force.name
+    supply.ensure(zone)
     if not select(2, channels.parse_force_name(zone.force_name)) then zone.borrowed, zone.incoming = {}, {} end
   end
 end
@@ -197,6 +225,7 @@ end
 function M.on_destroyed(unit_number)
   local zone = storage.zones[unit_number]
   if not zone then return end
+  supply.remove(zone)
   destroy_cells(zone.cells)
   release_flying(zone, (channels.parse_force_name(zone.force_name)))
   storage.zones[unit_number] = nil

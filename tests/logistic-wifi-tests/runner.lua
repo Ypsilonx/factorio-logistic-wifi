@@ -60,6 +60,19 @@ function M.on_init()
   end
 end
 
+--- Krok { ticks, run } proběhne po daném počtu ticků. Krok s polem `ready(ctx)` navíc čeká, až vrátí true,
+--- nejdéle `limit` ticků; potom `run` ověří stav tak jako tak. Hodí se pro lety robotů, jejichž délku nejde odhadnout.
+local function still_waiting(state, step, tick)
+  if not step.ready then return false end
+  state.deadline = state.deadline or tick + step.limit
+  if tick < state.deadline and not step.ready(state.ctx) then
+    state.due = tick + 10
+    return true
+  end
+  state.deadline = nil
+  return false
+end
+
 --- Spustí kroky, které jsou v tomto ticku na řadě; po dokončení všech testů zaloguje souhrn.
 function M.on_tick(event)
   if event.tick == M.SAVE_TICK then game.auto_save(M.SAVE_NAME) end
@@ -68,7 +81,7 @@ function M.on_tick(event)
   for _, state in ipairs(storage.tests) do
     if not state.done then
       all_done = false
-      if state.due == event.tick then
+      if state.due == event.tick and not still_waiting(state, cases[state.index].steps[state.step], event.tick) then
         local case = cases[state.index]
         local ok, err = pcall(case.steps[state.step].run, state.ctx)
         if not ok then

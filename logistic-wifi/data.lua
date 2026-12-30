@@ -105,4 +105,5 @@ data:extend{
     channelChangerShortcut
 }
 require("prototypes.transmitter")
+require("prototypes.area_cell")
 require("prototypes.tips")

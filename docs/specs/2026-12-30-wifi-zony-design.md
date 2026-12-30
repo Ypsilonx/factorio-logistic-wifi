@@ -56,7 +56,7 @@ Zásobování řídí vanilla: poptávková bedna v zóně umí nastavit požada
 - Nabíječka s nulovým vlastním dosahem se připojí jen k zóně a nabíjí až 4 roboty najednou.
 - Oblast 20 × 5 ze čtyř dílků je jedna síť: bednu a ducha uvnitř obslouží, těsně za hranou ne. Zmenšení za běhu funguje,
   roboti zůstanou.
-- Vysílač bez proudu ztratí síť (`logistic_network` je nil) – počítat s tím všude.
+- Vysílač bez proudu ztratí síť (`logistic_network` je nil) – počítat s tím všude; dílky oblasti ji drží dál.
 - Duch hráče přepsaný na force zóny se postaví a budovu lze vrátit hráči.
 - Bourat jde jen po změně force entity; `order_deconstruction` cizí force vrátí false.
 - `LuaEntity.active` je v 2.1 jen ke čtení → zóna se „vypne“ stažením robotů.

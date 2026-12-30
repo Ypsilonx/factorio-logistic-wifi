@@ -3,8 +3,8 @@ local sprites = require("prototypes.transmitter_sprites")
 
 local NAME = "logistic-wifi-transmitter"
 -- Laditelné hodnoty
-local LOGISTICS_RADIUS = 16      -- polovina strany logistické oblasti v dlaždicích (roboport má 25)
-local CONSTRUCTION_RADIUS = 24   -- totéž pro stavební oblast (roboport má 55)
+-- Vlastní oblast je jen pod vysílačem; skutečnou Wi-Fi oblast skládají dílky (scripts/area.lua, tam je i výchozí velikost).
+local OWN_RADIUS = 1
 local RESEARCH_COUNT_FACTOR = 0.5 -- cena výzkumu vůči výzkumu logistických robotů
 
 --- Vrstva spritu vysílače.
@@ -35,9 +35,11 @@ entity.dying_explosion = "medium-explosion"
 entity.collision_box = { { -0.7, -0.7 }, { 0.7, 0.7 } }
 entity.selection_box = { { -1, -1 }, { 1, 1 } }
 entity.drawing_box_vertical_extension = 1.6
-entity.logistics_radius = LOGISTICS_RADIUS
-entity.logistics_connection_distance = LOGISTICS_RADIUS
-entity.construction_radius = CONSTRUCTION_RADIUS
+entity.logistics_radius = OWN_RADIUS
+entity.logistics_connection_distance = OWN_RADIUS
+entity.construction_radius = OWN_RADIUS
+entity.draw_logistic_radius_visualization = false
+entity.draw_construction_radius_visualization = false
 entity.charge_approach_distance = 3
 entity.charging_offsets = { { -0.78, -1.2 }, { 0.78, -1.2 }, { 0.78, 0.4 }, { -0.78, 0.4 } }
 entity.stationing_offset = { 0, -0.2 }

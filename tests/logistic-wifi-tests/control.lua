@@ -3,6 +3,7 @@ local runner = require("runner")
 
 runner.register(require("cases.channels"))
 runner.register(require("cases.transmitter"))
+runner.register(require("cases.area"))
 
 script.on_init(runner.on_init)
 script.on_load(runner.on_load)

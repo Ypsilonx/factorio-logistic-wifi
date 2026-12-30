@@ -1,6 +1,15 @@
 -- settings.lua 
 
 data:extend({
+    -- Největší obsah Wi-Fi oblasti v polích; horní mez odpovídá největšímu dílku (scripts/area.lua, MAX_CELL)
+    {
+        setting_type = "runtime-global",
+        name = "logistic-wifi-max-area",
+        type = "int-setting",
+        default_value = 1024,
+        minimum_value = 9,
+        maximum_value = 4096
+    },
     {
         setting_type = "runtime-global",
 		name = "logiNetChannelLimit",

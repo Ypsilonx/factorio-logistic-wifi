@@ -5,6 +5,7 @@ Date: 2026-12-30
     - Started from Logistic Network Channels for 2.1 (Unofficial Fork) 2.0.3 by enragedbaldrick, based on Logistic Network Channels by ceresward (MIT).
   Features:
     - Added the Wi-Fi transmitter, a small roboport that creates its own network inside the roboport field.
+    - The area of a transmitter can be any rectangle, for example 5 x 20. Only its total size is limited (map setting).
     - Added Tips and tricks entries.
     - Added the "logistic-wifi" remote interface.
   Changes:

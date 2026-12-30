@@ -12,6 +12,8 @@ local guis = require("control.guis")
 local channels = require("control.channels")
 local badges = require("control.badges")
 local zones = require("scripts.zones")
+local area = require("scripts.area")
+local area_gui = require("scripts.area_gui")
 
 -- Forward declarations for local functions that require them (TODO: reorganize code to avoid this)
 local update_changer_gui
@@ -50,6 +52,7 @@ local function has_logistic_channels(entity)
     end
 
     return entity and entity.type ~= "character"
+        and not area.is_cell(entity.name)
         and is_channel_tech_researched(entity.force)
         and is_logistics_entity(entity)
 end
@@ -175,6 +178,7 @@ local function set_channels(entities, channel)
 
             if (entity.force ~= new_force) then
                 entity.force = new_force
+                zones.on_channel_changed(entity)
                 table.insert(updatedEntities, entity)
             end
         end
@@ -445,6 +449,7 @@ script.on_event(defines.events.on_gui_value_changed,
 
 script.on_event(defines.events.on_gui_confirmed,
     function(event)
+        area_gui.on_confirmed(event)
         local player = game.get_player(event.player_index)
         if player == nil then return end
 
@@ -501,6 +506,7 @@ script.on_event(defines.events.on_player_cursor_stack_changed,
 
 script.on_event(defines.events.on_gui_closed,
     function(event)
+        area_gui.on_closed(event)
         if event.gui_type == defines.gui_type.entity and is_map_multichannel() then
             local entity = event.entity
             if entity and has_logistic_channels(entity) then
@@ -597,9 +603,22 @@ for _, event_name in pairs({ "on_built_entity", "on_robot_built_entity", "on_spa
     "script_raised_built", "script_raised_revive" }) do
     script.on_event(defines.events[event_name], function(event) zones.on_built(event.entity) end, transmitter_filter)
 end
-script.on_event(defines.events.on_entity_cloned, function(event) zones.on_built(event.destination) end, transmitter_filter)
+script.on_event(defines.events.on_entity_cloned, function(event) zones.on_cloned(event.source, event.destination) end)
 script.on_event(defines.events.on_object_destroyed, function(event) zones.on_destroyed(event.useful_id) end)
 script.on_event(defines.events.on_post_entity_died, function(event) zones.on_ghost_after_death(event.ghost) end)
+script.on_event(defines.events.on_gui_opened, function(event)
+    area_gui.on_opened(event)
+    -- Převzatý panel sítě při zavření okna zapíše svůj posuvník do entity. Naplnit ho proto hned, ne až v on_tick:
+    -- při přechodu z jiné budovy by jinak v něm zůstalo její číslo a vysílač by spadl do hlavního pole.
+    if event.entity and has_logistic_channels(event.entity) then
+        local player = game.get_player(event.player_index)
+        guis.editor_gui(player).sliderRow.slider.set_slider_minimum_maximum(0, storage.channelLimit - 1)
+        update_editor_gui(player, get_channel(event.entity))
+    end
+end)
+script.on_event(defines.events.on_gui_text_changed, area_gui.on_text_changed)
+script.on_event(defines.events.on_gui_click, area_gui.on_click)
+script.on_event(defines.events.on_selected_entity_changed, area_gui.on_selected)
 
 -----------------------------------------------------------
 --  [REMOTE]                                             --
@@ -619,4 +638,14 @@ remote.add_interface("logistic-wifi", {
     --- @param unit_number integer
     --- @return boolean
     is_zone = function(unit_number) return storage.zones[unit_number] ~= nil end,
+    --- Nastaví oblast vysílače (šířka, výška, posun).
+    --- @param entity LuaEntity
+    --- @param wanted WifiArea
+    --- @return string|nil problem
+    --- @return integer|nil orphans
+    set_area = function(entity, wanted) return zones.set_area(zones.get(entity), wanted) end,
+    --- Vrátí oblast vysílače.
+    --- @param entity LuaEntity
+    --- @return WifiArea
+    get_area = function(entity) return zones.get(entity).area end,
 })

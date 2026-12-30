@@ -1,10 +1,17 @@
---- Wi-Fi zóny: evidence vysílačů a přidělování volných sítí.
+--- Wi-Fi zóny: evidence vysílačů, přidělování volných sítí a dílky oblasti.
 --- Číslo sítě se neukládá, je vždy dané stranou (force) vysílače.
 local channels = require("control.channels")
+local area = require("scripts.area")
 
 local M = {}
 
 M.TRANSMITTER = "logistic-wifi-transmitter"
+M.MAX_AREA_SETTING = "logistic-wifi-max-area"
+
+--- @class WifiZone
+--- @field entity LuaEntity vysílač
+--- @field area WifiArea
+--- @field cells LuaEntity[] neviditelné dílky oblasti
 
 --- Přepnutí entity do sítě; dodá control.lua, kde je převzatá logika sítí.
 --- @type fun(entity: LuaEntity, channel: integer)
@@ -14,11 +21,79 @@ local set_channel
 --- @param functions { set_channel: fun(entity: LuaEntity, channel: integer) }
 function M.setup(functions) set_channel = functions.set_channel end
 
---- Doplní tabulky ve storage (on_init, on_configuration_changed) a uklidí neplatné záznamy.
+--- Největší povolený obsah oblasti (nastavení mapy).
+--- @return integer
+function M.max_area() return settings.global[M.MAX_AREA_SETTING].value end
+
+--- Zóna vysílače.
+--- @param entity LuaEntity|nil
+--- @return WifiZone|nil
+function M.get(entity)
+  return entity and entity.valid and entity.name == M.TRANSMITTER and storage.zones[entity.unit_number] or nil
+end
+
+--- Zničí dílky.
+local function destroy_cells(cells)
+  for _, cell in pairs(cells or {}) do
+    if cell.valid then cell.destroy() end
+  end
+end
+
+--- Postaví dílky podle oblasti zóny. Staré zmizí až po postavení nových, ať se síť ani na chvíli nerozpadne.
+--- @param zone WifiZone
+local function rebuild_cells(zone)
+  local old = zone.cells
+  local side, centers = area.cover(area.rectangle(zone.area, zone.entity.position))
+  zone.cells = {}
+  for i, position in ipairs(centers) do
+    local cell = zone.entity.surface.create_entity({ name = area.CELL_PREFIX .. side, position = position, force = zone.entity.force })
+    cell.destructible = false
+    zone.cells[i] = cell
+  end
+  destroy_cells(old)
+end
+
+--- Bedny a další logistické entity dané sítě kromě roboportů.
+local function members(network)
+  local result = {}
+  if not network then return result end
+  for _, list in pairs({ network.providers, network.empty_providers, network.requesters, network.storages }) do
+    for _, entity in pairs(list) do
+      if entity.type ~= "character" then result[entity.unit_number or #result + 1] = entity end
+    end
+  end
+  return result
+end
+
+--- Nastaví oblast vysílače.
+--- @param zone WifiZone
+--- @param wanted WifiArea
+--- @return string|nil problem důvod odmítnutí (viz area.normalize)
+--- @return integer|nil orphans počet beden, které zůstaly mimo oblast bez sítě
+function M.set_area(zone, wanted)
+  local normalized, problem = area.normalize(wanted, M.max_area())
+  if not normalized then return problem end
+  local before = members(zone.cells[1] and zone.cells[1].logistic_network)
+  zone.area = normalized
+  rebuild_cells(zone)
+  local orphans = 0
+  for _, entity in pairs(before) do
+    if entity.valid and not entity.logistic_network then orphans = orphans + 1 end
+  end
+  return nil, orphans
+end
+
+--- Doplní tabulky ve storage (on_init, on_configuration_changed), uklidí neplatné záznamy a dostaví chybějící dílky.
 function M.init_storage()
   storage.zones = storage.zones or {}
   for unit_number, zone in pairs(storage.zones) do
-    if not zone.entity.valid then storage.zones[unit_number] = nil end
+    if not zone.entity.valid then
+      destroy_cells(zone.cells)
+      storage.zones[unit_number] = nil
+    else
+      zone.area = zone.area or area.default(M.max_area())
+      rebuild_cells(zone)
+    end
   end
 end
 
@@ -44,24 +119,57 @@ function M.free_channel(base_name)
   return fallback
 end
 
---- Postavený vysílač zaeviduje a dá mu vlastní síť. Vysílač, který už síť má, si ji nechá.
+--- Postavený vysílač zaeviduje, dá mu vlastní síť (pokud ji ještě nemá) a postaví dílky oblasti.
 --- @param entity LuaEntity
-function M.on_built(entity)
-  storage.zones[entity.unit_number] = { entity = entity }
-  script.register_on_object_destroyed(entity)
+--- @param wanted WifiArea|nil převzatá oblast, jinak výchozí
+function M.on_built(entity, wanted)
   local base_name, channel = channels.parse_force_name(entity.force.name)
-  if channel then return end
-  channel = M.free_channel(base_name)
-  if channel then
-    set_channel(entity, channel)
-  else
-    entity.force.print({ "logistic-wifi.no-free-network", storage.channelLimit - 1 })
+  if not channel then
+    channel = M.free_channel(base_name)
+    if channel then
+      set_channel(entity, channel)
+    else
+      entity.force.print({ "logistic-wifi.no-free-network", storage.channelLimit - 1 })
+    end
+  end
+  local zone = {
+    entity = entity, cells = {},
+    area = wanted and area.normalize(wanted, M.max_area()) or area.default(M.max_area()),
+  }
+  storage.zones[entity.unit_number] = zone
+  script.register_on_object_destroyed(entity)
+  rebuild_cells(zone)
+end
+
+--- Klonování: dílky si klon staví sám, proto se zkopírované zahodí; vysílač převezme oblast originálu.
+--- @param source LuaEntity
+--- @param destination LuaEntity
+function M.on_cloned(source, destination)
+  if area.is_cell(destination.name) then
+    destination.destroy()
+  elseif destination.name == M.TRANSMITTER then
+    local original = M.get(source)
+    M.on_built(destination, original and original.area)
   end
 end
 
---- Uklidí záznam zaniklého vysílače (těžba, zničení i odstranění skriptem).
+--- Po přepnutí vysílače do jiné sítě se s ním přesunou i dílky.
+--- @param entity LuaEntity
+function M.on_channel_changed(entity)
+  local zone = M.get(entity)
+  for _, cell in pairs(zone and zone.cells or {}) do
+    if cell.valid then cell.force = entity.force end
+  end
+end
+
+--- Uklidí záznam a dílky zaniklého vysílače (těžba, zničení i odstranění skriptem).
 --- @param unit_number integer
-function M.on_destroyed(unit_number) storage.zones[unit_number] = nil end
+function M.on_destroyed(unit_number)
+  local zone = storage.zones[unit_number]
+  if not zone then return end
+  destroy_cells(zone.cells)
+  storage.zones[unit_number] = nil
+end
 
 --- Duch zničené entity patří zpět straně hráče, jinak by ho roboti hlavního pole nepostavili.
 --- @param ghost LuaEntity|nil

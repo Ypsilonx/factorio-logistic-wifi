@@ -16,7 +16,7 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Task 1 plánu: Wi-Fi vysílač (entita, předmět, recept, výzkum, vlastní grafika z Blenderu). Po postavení dostane volnou
   síť, po odstranění se záznam uklidí, duch po zničení patří hráči. Vzhled ověřen snímkem ze hry ve dne i v noci.
 - Task 2 plánu: nastavitelná oblast vysílače (šířka × výška, posun, největší obsah v nastavení mapy), panel vedle okna
-  vysílače a obrys oblasti. Panel je ověřený jen testem s napodobeným GUI, vzhled ve hře zatím nikdo neviděl.
+  vysílače a obrys oblasti. Ověřeno testy i klikáním ve hře.
 - Task 3 plánu: půjčování robotů podle signálu (`scripts/robots.lua`, `scripts/commands.lua`), testy ve vanille i Space Age.
   Ručně vložení roboti jsou stálí. Ve hře zatím nevyzkoušel uživatel; priorita mezi zónami při nedostatku robotů chybí.
 - Malý rámeček uprostřed vysílače: hra zvýrazňuje i skryté entity s nulovým výběrem. Skryté entity proto mají stejný výběr
@@ -28,13 +28,16 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   z pole se zapíná ve vysílači. Převzatá okna s posuvníkem odstraněna. Ověřeno testy i klikáním ve hře.
 - Blueprinty: čísla, oblast a doplňování cestují v tagu `lw` (`scripts/blueprints.lua`), vložený vysílač dostane nové číslo
   i se svými bednami. Číslo přežije i zničení a přestavbu. Ověřeno testy i kopírováním myší.
+- Barvy: každá Wi-Fi má barvu podle čísla (`scripts/colors.lua`, deset barev dokola), oblast má průhlednou výplň a její budovy
+  barevný rámeček. Ověřeno snímky ze hry.
 - Nový vzhled vysílače: kulatý, šikmá anténa, otevírací poklop (`door_animation_up`) a pulzující světlo (`base_animation`),
   ověřeno snímky ze hry.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Oblast řízená signály (šířka, výška, posun); signály mají přednost před ručním nastavením, neplatný rozměr se nepoužije.
+1. Oblast řízená čtyřmi vlastními signály s ikonami (šířka, výška, posun doprava, posun dolů). Signál má přednost před ručním
+   nastavením, bez signálu platí ruční hodnota, při neplatném rozměru zůstane poslední platná oblast.
 2. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
 
 ## Otevřené otázky / slepé uličky

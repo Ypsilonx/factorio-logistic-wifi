@@ -133,13 +133,20 @@ function M.contains(zone, entity)
   return position.x > rect.left and position.x < rect.right and position.y > rect.top and position.y < rect.bottom
 end
 
+--- Bedny a nabíječky, které patří vysílači.
+--- @param zone WifiZone
+--- @return LuaEntity[]
+function M.members(zone)
+  if M.number(zone.entity) == 0 then return {} end
+  return assignable(zone.entity.surface, zone.entity.force)
+end
+
 --- Kolik beden a nabíječek vysílače stojí mimo jeho oblast, takže čekají bez sítě.
 --- @param zone WifiZone
 --- @return integer
 function M.outside(zone)
-  if M.number(zone.entity) == 0 then return 0 end
   local count = 0
-  for _, entity in pairs(assignable(zone.entity.surface, zone.entity.force)) do
+  for _, entity in pairs(M.members(zone)) do
     if not entity.logistic_network then count = count + 1 end
   end
   return count
@@ -180,7 +187,7 @@ end
 function M.renumber(zone, number)
   local problem, old = M.check_number(zone, number), M.number(zone.entity)
   if problem or number == old then return problem end
-  local followers = old > 0 and assignable(zone.entity.surface, zone.entity.force) or {}
+  local followers = M.members(zone)
   set_channel(zone.entity, number)
   M.assign(followers, number)
 end

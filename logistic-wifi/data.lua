@@ -58,7 +58,8 @@ local channelChanger = {
         {icon = "__base__/graphics/icons/upgrade-planner.png", icon_size = 64, icon_mipmaps = 4},
         {icon = "__logistic-wifi__/graphics/icons/channel-changer-shortcut-x32-white.png", icon_size = 32, scale = 0.75},
     },
-    flags = {"not-stackable", "spawnable", "only-in-cursor", "draw-logistic-overlay"},
+    -- Bez "draw-logistic-overlay": oranžové a zelené pokrytí roboportů by překrylo barvy Wi-Fi oblastí.
+    flags = {"not-stackable", "spawnable", "only-in-cursor"},
     hidden = true,
     subgroup = "other",
     stack_size = 1,

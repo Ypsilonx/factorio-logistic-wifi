@@ -12,6 +12,7 @@ Date: 2026-12-30
     - Wi-Fi remote: click chests and enter a number, or click a transmitter first to pick up its number. Right click returns chests to the main field.
     - Changing the number of a transmitter also changes its chests and chargers.
     - Blueprints and copy-paste keep the Wi-Fi settings. A pasted transmitter gets a new number and its chests follow it.
+    - Every Wi-Fi has its own color. Hovering a transmitter or its chest fills the area and frames the buildings of that Wi-Fi.
     - Added the Wi-Fi charger, a small building that charges the robots of the network it stands in.
     - Added Tips and tricks entries.
     - Added the "logistic-wifi" remote interface.

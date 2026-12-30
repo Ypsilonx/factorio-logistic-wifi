@@ -2,32 +2,27 @@
 --- Nativní okno zůstává (vkládají se v něm roboti), panel je k němu jen ukotvený.
 local area = require("scripts.area")
 local badges = require("scripts.badges")
+local colors = require("scripts.colors")
 local zones = require("scripts.zones")
 
 local M = {}
 
 local FRAME = "lw_area_frame"
 local FIELDS = { "width", "height", "shift_x", "shift_y" }
--- Laditelné barvy obrysu: platná a odmítnutá oblast
-local COLOR_OK = { 0.2, 0.65, 1 }
-local COLOR_BAD = { 1, 0.25, 0.2 }
 
---- Smaže zvýraznění oblasti hráče.
+--- Smaže oblast nakreslenou panelem.
 local function clear_outline(player_index)
-  local outline = storage.area_outlines and storage.area_outlines[player_index]
-  if outline and outline.valid then outline.destroy() end
+  for _, object in pairs(storage.area_outlines and storage.area_outlines[player_index] or {}) do
+    if object.valid then object.destroy() end
+  end
   if storage.area_outlines then storage.area_outlines[player_index] = nil end
 end
 
---- Nakreslí hráči obrys oblasti (vidí ho jen on).
+--- Nakreslí hráči rozepsanou oblast (vidí ji jen on).
 local function draw_outline(player_index, entity, shape, color)
   clear_outline(player_index)
-  local rect = area.rectangle(shape, entity.position)
   storage.area_outlines = storage.area_outlines or {}
-  storage.area_outlines[player_index] = rendering.draw_rectangle({
-    surface = entity.surface, left_top = { rect.left, rect.top }, right_bottom = { rect.right, rect.bottom },
-    color = color, width = 4, players = { player_index }, draw_on_ground = true,
-  })
+  storage.area_outlines[player_index] = badges.draw_area(player_index, entity, shape, color)
 end
 
 --- Přečte rozměry z polí panelu.
@@ -60,7 +55,7 @@ local function refresh(player_index, frame, zone)
     if not shape then
       shape = { width = math.floor(wanted.width), height = math.floor(wanted.height), shift_x = 0, shift_y = 0 }
     end
-    draw_outline(player_index, entity, shape, problem and COLOR_BAD or COLOR_OK)
+    draw_outline(player_index, entity, shape, problem and colors.INVALID or colors.of(zones.number(entity)))
   else
     clear_outline(player_index)
   end
@@ -89,7 +84,7 @@ local function apply(player, frame, zone)
     write_fields(frame, zone.area)
     zones.renumber(zone, number)
     badges.refresh_all()
-  end
+    end
   refresh(player.index, frame, zone)
   show_outside(frame, zone)
 end
@@ -124,21 +119,24 @@ function M.on_opened(event)
   local outside = frame.add({ type = "label", name = "lw_outside" })
   outside.style.single_line = false
   outside.style.maximal_width = 220
-  outside.style.font_color = COLOR_BAD
+  outside.style.font_color = colors.INVALID
   frame.add({
     type = "checkbox", name = "lw_refill", state = zone.refill == true,
     caption = { "logistic-wifi.refill" }, tooltip = { "logistic-wifi.refill-tooltip" },
   })
   show_outside(frame, zone)
   refresh(event.player_index, frame, zone)
+  badges.refresh(player)
 end
 
 --- Zavření vysílače: uklidí panel i obrys.
 function M.on_closed(event)
   if not (event.entity and event.entity.valid and event.entity.name == zones.TRANSMITTER) then return end
-  local frame = game.get_player(event.player_index).gui.relative[FRAME]
+  local player = game.get_player(event.player_index)
+  local frame = player.gui.relative[FRAME]
   if frame then frame.destroy() end
   clear_outline(event.player_index)
+  badges.refresh(player)
 end
 
 --- Psaní do polí: průběžný obsah a obrys.
@@ -167,14 +165,6 @@ function M.on_checked(event)
   if event.element.name ~= "lw_refill" then return end
   local _, zone = current(game.get_player(event.player_index))
   if zone then zone.refill = event.element.state end
-end
-
---- Najetí myší na vysílač ukáže jeho oblast.
-function M.on_selected(event)
-  local player = game.get_player(event.player_index)
-  if player.gui.relative[FRAME] then return end
-  local zone = zones.get(player.selected)
-  if zone then draw_outline(event.player_index, zone.entity, zone.area, COLOR_OK) else clear_outline(event.player_index) end
 end
 
 return M

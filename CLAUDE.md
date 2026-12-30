@@ -20,11 +20,12 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 - `logistic-wifi/scripts/area.lua` – výpočet oblasti (čistá logika), `area_gui.lua` – panel a obrys, `prototypes/area_cell.lua` – dílky
 - `logistic-wifi/scripts/commands.lua` – čtení signálů po skupinách zón, `robots.lua` – půjčování a vracení robotů
 - `logistic-wifi/scripts/blueprints.lua` – čísla v blueprintech a na duchách (tag `lw`), přidělení nového čísla po vložení
-- `logistic-wifi/scripts/number_tool.lua` – Wi-Fi ovladač s kalkulačkou, `badges.lua` – čísla v rámečcích; pravidla čísel jsou v `zones.lua`
+- `logistic-wifi/scripts/number_tool.lua` – Wi-Fi ovladač s kalkulačkou, `badges.lua` – barevné oblasti, rámečky a čísla; pravidla čísel jsou v `zones.lua`
 - `logistic-wifi/scripts/supply.lua` – zásobování přes skryté bedny `logistic-wifi-store-*`; pomocné entity pozná `hidden.is_hidden`
 - Oblast = neviditelné dílky `logistic-wifi-cell-<strana>`; při procházení roboportů sítě je vynechat (`hidden.is_hidden`)
 - `blender/` – model a render vysílače (`build_sprites.py`, tvar `lw_model.py`, kamera `camera.toml`)
 - `tests/unit/`, `tests/logistic-wifi-tests/` – jednotkové a headless integrační testy; log prefix `LW`
+- `tools/ui-check/` – proklikání modu ve vlastním okně hry skutečnou myší a snímky
 - `docs/development.md` – příkazy, laditelné hodnoty, kontrola před vydáním; `docs/mod-portal.md` – text na portál
 - `docs/workflow.md` – cílové chování z pohledu hráče; při změně chování ho aktualizovat
 

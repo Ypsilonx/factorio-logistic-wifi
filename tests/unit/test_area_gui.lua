@@ -36,7 +36,13 @@ local function world()
     check_number = function(_, number) return number == 5 and "taken" or nil end,
     renumber = function(z, number) z.number = number end,
   }
-  package.loaded["scripts.badges"] = { refresh_all = function() end }
+  package.loaded["scripts.badges"] = {
+    refresh = function() end, refresh_all = function() end,
+    draw_area = function(_, e, shape, color)
+      local rect = area.rectangle(shape, e.position)
+      return { rendering.draw_rectangle({ color = color, left_top = { rect.left, rect.top }, right_bottom = { rect.right, rect.bottom } }) }
+    end,
+  }
   package.loaded["scripts.area_gui"] = nil
   local gui = require("scripts.area_gui")
   gui.on_opened({ player_index = 1, entity = entity })

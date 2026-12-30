@@ -23,11 +23,12 @@ co z toho už existuje, říká `STATUS.md`.
 | poptávková (výchozí) | poli | roboti pole |
 | poptávková přepnutá do Wi-Fi | té Wi-Fi | jen její roboti |
 
-Číslo se ukáže vlevo dole v rámečku po najetí myší na vysílač nebo přiřazenou bednu.
+Každá Wi-Fi má podle čísla svou barvu. Po najetí myší na vysílač nebo jeho bednu se vybarví celá oblast a všechny budovy
+té Wi-Fi dostanou barevný rámeček s číslem vlevo dole.
 
 ## Přiřazování Wi-Fi ovladačem
 
-Ovladač je v liště zkratek. S ním v ruce jsou vidět čísla všech budov, i nuly.
+Ovladač je v liště zkratek. S ním v ruce jsou vidět všechny oblasti a čísla všech budov, i nuly.
 
 - **Klik na bednu nebo tažení přes víc beden** otevře kalkulačku; číslo se potvrdí Enterem. Neexistující Wi-Fi nejde zadat.
 - **Klik na vysílač** převezme jeho číslo, další bedny stačí jen klikat. Platí do odložení ovladače.

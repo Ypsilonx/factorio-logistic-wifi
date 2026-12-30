@@ -28,6 +28,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
 | Kolik balíků jednoho předmětu se objedná najednou | `logistic-wifi/scripts/supply.lua`, `MAX_STACKS` |
 | Velikost a barvy čísel u budov | `logistic-wifi/scripts/badges.lua`, `SCALE_PER_TILE`, `COLOR*` |
+| Barvy Wi-Fi a průhlednost výplně | `logistic-wifi/scripts/colors.lua`, `PALETTE`, `FILL` |
 | Tvar a cena nabíječky | `blender/lw_charger.py`, `logistic-wifi/prototypes/charger.lua` |
 | Kolik robotů se přesune za sekundu, jak často se čte signál | `logistic-wifi/scripts/robots.lua`, `MAX_PER_STEP`; `commands.lua`, `STEP`, `SLOTS` |
 | Rychlost pulzování světla | `logistic-wifi/prototypes/transmitter.lua`, `PULSE_SECONDS` |
@@ -45,3 +46,8 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 - [ ] Kopírování nastavení mezi bednami.
 - [ ] Tipy a triky česky i anglicky.
 - [ ] `docs/mod-portal.md` popisuje jen to, co mod opravdu umí.
+
+## Proklikání ve hře
+
+`bash tools/ui-check/run.sh <scéna.lua> '<kroky>'` otevře vlastní okno hry se scénou, prokliká ho skutečnou myší a uloží snímky
+do `.test-run/ui/`. Příkazy pro kroky (`Set-Mouse`, `Invoke-Click`, `Invoke-Drag`, `Send-Key`, `Shot`) jsou v `ui.ps1`.

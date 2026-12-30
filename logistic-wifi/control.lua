@@ -291,7 +291,6 @@ script.on_event(defines.events.on_gui_click, function(event)
 end)
 script.on_event(defines.events.on_gui_checked_state_changed, area_gui.on_checked)
 script.on_event(defines.events.on_selected_entity_changed, function(event)
-    area_gui.on_selected(event)
     local player = game.get_player(event.player_index)
     if not badges.holds_tool(player) then badges.refresh(player) end
 end)

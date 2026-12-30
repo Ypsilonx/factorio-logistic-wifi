@@ -17,6 +17,8 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 - `logistic-wifi/data.lua`, `settings.lua` – výzkum, nástroj na přepínání, nastavení
 - `logistic-wifi/prototypes/` – `transmitter` (vysílač), `transmitter_sprites` (generuje Blender skript, needitovat), `tips`
 - `logistic-wifi/scripts/zones.lua` – evidence vysílačů a přidělování sítí; nová runtime logika patří do `scripts/`
+- `logistic-wifi/scripts/area.lua` – výpočet oblasti (čistá logika), `area_gui.lua` – panel a obrys, `prototypes/area_cell.lua` – dílky
+- Oblast = neviditelné dílky `logistic-wifi-cell-<strana>`; při procházení roboportů sítě je vynechat (`area.is_cell`)
 - `blender/` – model a render vysílače (`build_sprites.py`, tvar `lw_model.py`, kamera `camera.toml`)
 - `tests/unit/`, `tests/logistic-wifi-tests/` – jednotkové a headless integrační testy; log prefix `LW`
 - `docs/development.md` – příkazy, laditelné hodnoty, kontrola před vydáním; `docs/mod-portal.md` – text na portál
@@ -30,6 +32,8 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
   z `LogiNetChannels` a `loginetchannels-21` (`migrates_from` + `on_init`).
 - Interní jméno `logistic-wifi` (2026-12-30 na portálu volné) po publikaci změnit nejde. Vydává se jako nový mod.
 - Zachovat MIT licenci a uvedení autorů ceresward a enragedbaldrick.
+- Povedené snímky a GIFy ze hry patří do `docs/portal/` (podklady pro mod portál), při úklidu je nemazat.
+  Znovu nafotit: `bash tools/portal-shots.sh`.
 - Převzatý kód má anglické komentáře; nový a přepisovaný kód komentovat česky.
 
 Stav práce: viz `STATUS.md`.

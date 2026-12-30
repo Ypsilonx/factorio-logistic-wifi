@@ -50,10 +50,10 @@ def add_shadow_catcher(collection):
     return ground
 
 
-def render_pass(scene, path, mode, parts, ground):
-    """Vyrenderuje vrstvu: 'base' (budova), 'shadow' (jen stín na zemi)."""
+def render_pass(scene, path, mode, parts, ground, hidden=()):
+    """Vyrenderuje vrstvu: 'base' (budova), 'shadow' (jen stín na zemi); díly v hidden vynechá."""
     for obj in parts:
-        obj.hide_render = False
+        obj.hide_render = obj in hidden
         obj.visible_camera = mode != "shadow"
     ground.hide_render = mode != "shadow"
     scene.render.filepath = path

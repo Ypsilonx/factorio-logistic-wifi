@@ -6,9 +6,10 @@ local NAME = "logistic-wifi-transmitter"
 -- Vlastní oblast je jen pod vysílačem; skutečnou Wi-Fi oblast skládají dílky (scripts/area.lua, tam je i výchozí velikost).
 local OWN_RADIUS = 1
 local RESEARCH_COUNT_FACTOR = 0.5 -- cena výzkumu vůči výzkumu logistických robotů
+local PULSE_SECONDS = 3 -- délka jednoho pulzu světla; sílu a tvar vlny určuje blender/build_sprites.py
 
 --- Vrstva spritu vysílače.
---- @param layer string base | shadow | glow
+--- @param layer string base | shadow | door | pulse
 --- @param extra table|nil další vlastnosti vrstvy
 --- @return table
 local function layer(layer, extra)
@@ -16,6 +17,7 @@ local function layer(layer, extra)
   local result = {
     filename = "__logistic-wifi__/graphics/entity/transmitter-" .. layer .. ".png",
     width = s.width, height = s.height, shift = s.shift, scale = 0.5,
+    frame_count = s.frame_count, line_length = s.line_length,
   }
   for key, value in pairs(extra or {}) do result[key] = value end
   return result
@@ -41,13 +43,14 @@ entity.construction_radius = OWN_RADIUS
 entity.draw_logistic_radius_visualization = false
 entity.draw_construction_radius_visualization = false
 entity.charge_approach_distance = 3
-entity.charging_offsets = { { -0.78, -1.2 }, { 0.78, -1.2 }, { 0.78, 0.4 }, { -0.78, 0.4 } }
-entity.stationing_offset = { 0, -0.2 }
-entity.base = { layers = { layer("base"), layer("shadow", { draw_as_shadow = true }), layer("glow", { draw_as_glow = true }) } }
+entity.charging_offsets = sprites.chargers
+entity.stationing_offset = { 0.13, -0.18 } -- střed poklopu (HATCH v blender/lw_model.py)
+entity.base = { layers = { layer("base"), layer("shadow", { draw_as_shadow = true }) } }
 entity.base_patch = util.empty_sprite()
-entity.base_animation = util.empty_sprite()
-entity.door_animation_up = util.empty_sprite()
-entity.door_animation_down = util.empty_sprite()
+entity.base_animation = layer("pulse", { draw_as_glow = true, animation_speed = sprites.pulse.frame_count / (PULSE_SECONDS * 60) })
+-- Dvířka se rozjíždějí do stran, stačí jim jedna vrstva; engine je otevírá sám při odletu a příletu robota.
+entity.door_animation_up = layer("door")
+entity.door_animation_down = util.empty_animation(sprites.door.frame_count)
 entity.recharging_animation.scale = 1
 entity.water_reflection = nil
 entity.circuit_connector = circuit_connector_definitions.create_single(universal_connector_template,

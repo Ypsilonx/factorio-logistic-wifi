@@ -3,8 +3,8 @@
 Spuštění: blender -b --factory-startup --python blender/build_sprites.py [-- --draft | --entity]
 (--draft = méně vzorků, jen kontrolní náhled bez zápisu do modu; --entity = jen sprity budovy, bez ikon a náhledu)
 
-Výstupy: graphics/entity/transmitter-{base,shadow,glow}.png, graphics/{icons,technology}/transmitter.png, thumbnail.png a
-prototypes/transmitter_sprites.lua (rozměry a posuny spočítané z ořezu, needitovat ručně).
+Výstupy: graphics/entity/transmitter-{base,shadow,door,pulse}.png (door a pulse jsou pásy snímků animace), graphics/{icons,technology}/transmitter.png, thumbnail.png a
+prototypes/transmitter_sprites.lua (rozměry, posuny a místa nabíjení spočítané z renderu, needitovat ručně).
 Laditelné hodnoty: kamera a světla v camera.toml, barva a tvar znaku nahoře v lw_model.py.
 """
 
@@ -34,6 +34,13 @@ import lw_render as R  # noqa: E402
 
 CFG = tomllib.loads((HERE / "camera.toml").read_text(encoding="utf-8"))
 PPT = CFG["camera"]["px_per_tile"]
+# Animace
+DOOR_FRAMES = 4 if DRAFT else 12   # zavřeno → otevřeno
+PULSE_FRAMES = 32                  # jeden pulz; rychlost je v prototypes/transmitter.lua (PULSE_SECONDS)
+PULSE_LOW = 0.25                   # nejslabší svit (0 = úplně zhasne)
+PULSE_LAG = 0.09                   # zpoždění každého dalšího oblouku, část pulzu (0 = vše naráz)
+IDLE_GLOW = 0.35                   # svit namalovaný přímo v budově, pod pulzující vrstvou
+COLUMNS = 8
 
 
 def setup_view(scene):
@@ -59,12 +66,20 @@ def setup_view(scene):
     return camera
 
 
-def render_layer(scene, name, parts, glowing, ground):
-    """Vyrenderuje vrstvu base / shadow / glow a zmenší ji na cílové rozlišení."""
-    for obj in parts:
-        obj.is_holdout = name == "glow" and obj not in glowing
+def render_layer(scene, name, model, ground):
+    """Vyrenderuje vrstvu a zmenší ji na cílové rozlišení.
+
+    base (bez dvířek, slabě svítí), closed (celá budova pro ikony), shadow, door (jen dvířka) nebo jméno skupiny záře.
+    """
+    doors = [obj for obj, _ in model["doors"]]
+    group = model["glow"].get(name)
+    for obj in model["parts"]:
+        obj.is_holdout = (name == "door" and obj not in doors) or (group is not None and obj not in group)
+    strength = lw_model.GLOW_STRENGTH * (IDLE_GLOW if name == "base" else 1.0)
+    next(n for n in bpy.data.materials["LW_glow"].node_tree.nodes if n.type == "EMISSION").inputs["Strength"].default_value = strength
     path = str(WORK / f"{name}.png")
-    R.render_pass(scene, path, "shadow" if name == "shadow" else "base", parts, ground)
+    hidden = doors if name == "base" else []
+    R.render_pass(scene, path, "shadow" if name == "shadow" else "base", model["parts"], ground, hidden)
     pixels = R.downsample(R.load_pixels(path))
     if name != "shadow":
         return pixels
@@ -73,12 +88,51 @@ def render_layer(scene, name, parts, glowing, ground):
     return pixels
 
 
-def crop(pixels):
-    """Ořízne průhledné okraje; vrátí (výřez, posun středu výřezu od středu snímku v px)."""
-    ys, xs = np.where(pixels[..., 3] > 0.01)
+def door_frames(scene, model, ground):
+    """Snímky dvířek od zavřených po otevřená; dvířka se zasouvají do stran pod límec."""
+    start = [obj.location.x for obj, _ in model["doors"]]
+    frames = []
+    for i in range(DOOR_FRAMES):
+        t = i / (DOOR_FRAMES - 1)
+        slide = (3 * t * t - 2 * t ** 3) * (lw_model.HATCH_R + 0.03)
+        for (obj, side), x in zip(model["doors"], start):
+            obj.location.x = x + side * slide
+        frames.append(render_layer(scene, "door", model, ground))
+    for (obj, _), x in zip(model["doors"], start):
+        obj.location.x = x
+    return frames
+
+
+def pulse_frames(scene, model, ground):
+    """Snímky pulzující záře: vlna jde od bodu přes oblouky ven, ostatní světla pulzují s bodem."""
+    lags = {"ring": 0, "dot": 0, "arc1": 1, "arc2": 2, "arc3": 3}
+    layers = {name: render_layer(scene, name, model, ground) for name in lags}
+    frames = []
+    for i in range(PULSE_FRAMES):
+        frame = np.zeros_like(layers["dot"])
+        for name, lag in lags.items():
+            wave = 0.5 + 0.5 * math.cos(2 * math.pi * (i / PULSE_FRAMES - lag * PULSE_LAG))
+            layer = layers[name].copy()
+            layer[..., 3] *= PULSE_LOW + (1 - PULSE_LOW) * wave
+            stronger = layer[..., 3] > frame[..., 3]
+            frame[stronger] = layer[stronger]
+        frames.append(frame)
+    return frames
+
+
+def sheet(frames):
+    """Ořízne snímky společným ořezem a složí je do pásu; vrátí (pás, rozměr snímku, posun, počet)."""
+    union = np.max(np.stack(frames), axis=0)
+    ys, xs = np.where(union[..., 3] > 0.01)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    h, w = pixels.shape[:2]
-    return pixels[y0:y1, x0:x1], ((x0 + x1 - w) / 2, (y0 + y1 - h) / 2)
+    h, w = y1 - y0, x1 - x0
+    rows = math.ceil(len(frames) / COLUMNS)
+    out = np.zeros((h * rows, w * min(COLUMNS, len(frames)), 4), dtype=np.float32)
+    for i, frame in enumerate(frames):
+        r, c = divmod(i, COLUMNS)
+        out[r * h:(r + 1) * h, c * w:(c + 1) * w] = frame[y0:y1, x0:x1]
+    size = union.shape[0]
+    return {"image": out, "size": (w, h), "shift": ((x0 + x1 - size) / 2, (y0 + y1 - size) / 2), "frames": len(frames)}
 
 
 def paste(canvas, sprite, cx, cy, opacity=1.0):
@@ -90,8 +144,8 @@ def paste(canvas, sprite, cx, cy, opacity=1.0):
     canvas[y:y + h, x:x + w] = R.over(canvas[y:y + h, x:x + w], layer)
 
 
-def preview(sprites):
-    """Kontrolní náhled na trávě vedle vanilla roboportu a radaru (není součástí modu)."""
+def preview(stages):
+    """Kontrolní náhled na trávě vedle vanilla roboportu: zavřený, pootevřený a otevřený vysílač (není součástí modu)."""
     grass = R.load_pixels(str(GAME / "base/graphics/terrain/grass-1.png"))[:64, :256]
     canvas = np.tile(grass, (8, 4, 1))[:512, :1024].copy()
     canvas[..., 3] = 1.0
@@ -100,29 +154,31 @@ def preview(sprites):
     robo_shadow = R.load_pixels(str(ent / "roboport/roboport-shadow.png"))
     paste(canvas, robo_shadow, 230 + 57, 290 + 18, 0.5)
     paste(canvas, robo, 230 + 4, 290 - 4)
-    for name, opacity in (("shadow", 0.5), ("base", 1.0)):
-        image, (dx, dy) = sprites[name]
-        paste(canvas, image, 560 + dx, 330 + dy, opacity)
-    radar = R.load_pixels(str(ent / "radar/radar.png"))
-    paste(canvas, radar[:radar.shape[0] // 8, :radar.shape[1] // 8], 860, 290)
+    for i, (shadow, *layers) in enumerate(stages):
+        paste(canvas, shadow[40:344, 70:314], 460 + i * 210, 300, 0.5)
+        for layer in layers:
+            paste(canvas, layer[40:344, 70:314], 460 + i * 210, 300)
     R.save_pixels(canvas, str(WORK / "preview.png"))
 
 
-def write_lua(sprites):
-    """Zapíše rozměry a posuny vrstev pro prototyp (ve hře scale 0.5 → posun v dlaždicích = px / 64)."""
+def write_lua(sprites, camera, scene, chargers):
+    """Zapíše rozměry a posuny vrstev a místa nabíjení (ve hře scale 0.5 → posun v dlaždicích = px / 64)."""
     lines = ["--- Vygenerováno skriptem blender/build_sprites.py, needitovat ručně.", "return {"]
-    for name, (image, (dx, dy)) in sprites.items():
-        h, w = image.shape[:2]
-        lines.append(f"  {name} = {{ width = {w}, height = {h}, shift = {{ {dx / PPT:.4f}, {dy / PPT:.4f} }} }},")
+    for name, s in sprites.items():
+        (w, h), (dx, dy) = s["size"], s["shift"]
+        frames = f", frame_count = {s['frames']}, line_length = {min(COLUMNS, s['frames'])}" if s["frames"] > 1 else ""
+        lines.append(f"  {name} = {{ width = {w}, height = {h}, shift = {{ {dx / PPT:.4f}, {dy / PPT:.4f} }}{frames} }},")
+    points = [R.to_game(scene, camera, CFG["camera"]["frame_tiles"], p) for p in chargers]
+    lines.append("  chargers = { " + ", ".join(f"{{ {x:.3f}, {y:.3f} }}" for x, y in points) + " },")
     (MOD / "prototypes/transmitter_sprites.lua").write_text("\n".join(lines + ["}", ""]), encoding="utf-8", newline="\n")
 
 
-def render_square(scene, camera, px, tiles, center_tiles, parts, glowing, ground):
+def render_square(scene, camera, px, tiles, center_tiles, model, ground):
     """Čtvercový render (ikona, náhled) s menším záběrem posunutým nahoru o center_tiles."""
     R.setup_render(scene, px)
     camera.data.ortho_scale = tiles
     camera.data.shift_y = center_tiles / tiles
-    return {n: render_layer(scene, n, parts, glowing, ground) for n in ("base", "shadow")}
+    return {n: render_layer(scene, n, model, ground) for n in ("closed", "shadow")}
 
 
 def main():
@@ -133,35 +189,37 @@ def main():
         bpy.data.objects.remove(obj, do_unlink=True)
     collection = bpy.data.collections.new("LW_Transmitter")
     scene.collection.children.link(collection)
-    _, parts, glowing = lw_model.build(collection)
+    model = lw_model.build(collection)
     ground = R.add_shadow_catcher(collection)
     camera = setup_view(scene)
     R.SAMPLES = 24 if DRAFT else R.SAMPLES
     R.setup_render(scene, int(CFG["camera"]["frame_tiles"] * PPT))
-    sprites = {n: crop(render_layer(scene, n, parts, glowing, ground)) for n in ("base", "shadow", "glow")}
-    preview(sprites)
-    solid = sprites["base"][0]
-    rgb = solid[solid[..., 3] > 0.9][:, :3]
-    print("LW rozmery", {n: s[0].shape[:2] for n, s in sprites.items()}, "jas %.2f kontrast %.2f sytost %.2f" % (
+    base, shadow = (render_layer(scene, n, model, ground) for n in ("base", "shadow"))
+    doors, pulse = door_frames(scene, model, ground), pulse_frames(scene, model, ground)
+    preview([(shadow, base, doors[0], pulse[0]), (shadow, base, doors[len(doors) // 2], pulse[PULSE_FRAMES // 4]),
+             (shadow, base, doors[-1], pulse[PULSE_FRAMES // 2])])
+    sprites = {"base": sheet([base]), "shadow": sheet([shadow]), "door": sheet(doors), "pulse": sheet(pulse)}
+    rgb = base[base[..., 3] > 0.9][:, :3]
+    print("LW rozmery", {n: (s["size"], s["frames"]) for n, s in sprites.items()}, "jas %.2f kontrast %.2f sytost %.2f" % (
         rgb.mean(), rgb.mean(axis=1).std(), ((rgb.max(1) - rgb.min(1)) / np.maximum(rgb.max(1), 1e-3)).mean()))
     if DRAFT:
         return
     for folder in ("graphics/entity", "graphics/icons", "graphics/technology"):
         (MOD / folder).mkdir(parents=True, exist_ok=True)
-    for name, (image, _) in sprites.items():
-        R.save_pixels(image, str(MOD / f"graphics/entity/transmitter-{name}.png"))
-    write_lua(sprites)
+    for name, s in sprites.items():
+        R.save_pixels(s["image"], str(MOD / f"graphics/entity/transmitter-{name}.png"))
+    write_lua(sprites, camera, scene, model["chargers"])
     if ENTITY_ONLY:
         return
-    icon = render_square(scene, camera, 64, 3.3, 0.72, parts, glowing, ground)
-    R.save_pixels(icon["base"], str(MOD / "graphics/icons/transmitter.png"))
-    technology = render_square(scene, camera, 256, 3.3, 0.72, parts, glowing, ground)
-    R.save_pixels(technology["base"], str(MOD / "graphics/technology/transmitter.png"))
-    thumb = render_square(scene, camera, 144, 3.7, 0.72, parts, glowing, ground)
-    background = np.ones_like(thumb["base"])
+    icon = render_square(scene, camera, 64, 3.3, 0.72, model, ground)
+    R.save_pixels(icon["closed"], str(MOD / "graphics/icons/transmitter.png"))
+    technology = render_square(scene, camera, 256, 3.3, 0.72, model, ground)
+    R.save_pixels(technology["closed"], str(MOD / "graphics/technology/transmitter.png"))
+    thumb = render_square(scene, camera, 144, 3.7, 0.72, model, ground)
+    background = np.ones_like(thumb["closed"])
     background[..., :3] = (0.13, 0.15, 0.17)
     thumb["shadow"][..., 3] *= 0.6
-    R.save_pixels(R.over(R.over(background, thumb["shadow"]), thumb["base"]), str(MOD / "thumbnail.png"))
+    R.save_pixels(R.over(R.over(background, thumb["shadow"]), thumb["closed"]), str(MOD / "thumbnail.png"))
 
 
 main()

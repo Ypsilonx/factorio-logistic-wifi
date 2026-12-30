@@ -13,7 +13,8 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Integrační testy | `bash tools/run-tests.sh vanilla` / `space-age` (mohou běžet souběžně) |
 | Kompatibilita s jinými mody | `bash tools/run-tests.sh mods <mod>…` (potřebuje `cases/compat.lua`, zatím chybí) |
 | Sestavit zip | `bash tools/package.sh` |
-| Sprity vysílače | `blender -b --factory-startup --python blender/build_sprites.py -- --draft` (náhled ~20 s, `blender/renders/preview.png`), `--entity` (jen budova), bez přepínače vše (~1,5 min) |
+| Sprity vysílače | `blender -b --factory-startup --python blender/build_sprites.py -- --draft` (náhled ~20 s, `blender/renders/preview.png`), `--entity` (jen budova), bez přepínače vše (~3,5 min) |
+| Obrázky a GIF pro mod portál | `bash tools/portal-shots.sh` → `docs/portal/` (scény v `tools/portal-shots/control.lua`) |
 | Vydat | `bash tools/publish.sh [--new] [--details] [--dry-run]` |
 
 ## Kde ladit hodnoty
@@ -21,7 +22,13 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Hodnota | Kde |
 |---|---|
 | Výchozí a nejvyšší počet sítí | `logistic-wifi/settings.lua`, `logiNetChannelLimit` |
-| Dosah vysílače, cena výzkumu | `logistic-wifi/prototypes/transmitter.lua`, `LOGISTICS_RADIUS`, `CONSTRUCTION_RADIUS`, `RESEARCH_COUNT_FACTOR` |
+| Výchozí, nejkratší a nejdelší strana oblasti | `logistic-wifi/scripts/area.lua`, `DEFAULT_SIDE`, `MIN_SIDE`, `MAX_SIDE` |
+| Největší obsah oblasti | `logistic-wifi/settings.lua`, `logistic-wifi-max-area` |
+| Barvy obrysu oblasti | `logistic-wifi/scripts/area_gui.lua`, `COLOR_OK`, `COLOR_BAD` |
+| Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
+| Rychlost pulzování světla | `logistic-wifi/prototypes/transmitter.lua`, `PULSE_SECONDS` |
+| Síla pulzu a zpoždění oblouků (pak nový render, asi 3,5 min) | `blender/build_sprites.py`, `PULSE_LOW`, `IDLE_GLOW`, `PULSE_LAG` |
+| Poloha poklopu, náklon a délka antény | `blender/lw_model.py`, `HATCH`, `TILT_DEG`, `MAST_LENGTH` |
 | Barva a velikost Wi-Fi znaku | `blender/lw_model.py`, `GLOW`, `ARC_RADII` |
 | Bonusy přenášené do sítí | `logistic-wifi/control.lua`, `logistics_effects` |
 | Štítky na portálu | `tools/publish.sh`, `TAGS` |
@@ -29,6 +36,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 ## Ruční kontrola před vydáním
 
 - [ ] Okno kanálu u roboportu a bedny: změna, popisek, zavření přes E i Esc.
+- [ ] Panel Wi-Fi oblast: změna rozměrů a posunu, červený obrys u neplatné oblasti, Enter i tlačítko, zavření.
 - [ ] Přepínač kanálů: označení oblasti, čísla nad entitami, úklid po odložení.
 - [ ] Kopírování nastavení mezi bednami.
 - [ ] Tipy a triky česky i anglicky.

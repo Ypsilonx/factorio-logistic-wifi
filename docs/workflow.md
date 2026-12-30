@@ -35,6 +35,13 @@ Ovladač je v liště zkratek. S ním v ruce jsou vidět čísla všech budov, i
 - Číslo vysílače se mění v jeho okně a jeho bedny a nabíječky se přečíslují s ním. Nula ani cizí číslo nejde zadat.
 - Bedna mimo oblast svého vysílače čeká; vysílač ukáže, kolik jich je.
 
+## Blueprinty
+
+- Vložený vysílač dostane **nové volné číslo** a bedny a nabíječky ze stejného blueprintu ho převezmou. Přenese se
+  i oblast a volba „Doplňovat z pole“. Otočený nebo převrácený blueprint otočí i oblast (pozná se podle beden s číslem).
+- Bedna zkopírovaná bez vysílače si číslo nechá, jen když ji vložíš do oblasti téhož vysílače. Jinde patří poli.
+- Budova zničená nepřítelem si po přestavbě roboty číslo nechá.
+
 ## Suroviny z pole do Wi-Fi
 
 ![Dvě cesty surovin](img/wifi-detail.jpg)

@@ -105,6 +105,34 @@ function M.find(base_name, number)
   end
 end
 
+--- Zamluví číslo pro ducha vysílače, než ho roboti postaví.
+--- @param base_name string
+--- @param number integer
+--- @param ghost LuaEntity
+function M.reserve(base_name, number, ghost)
+  storage.reserved = storage.reserved or {}
+  storage.reserved[channels.to_force_name(base_name, number)] = ghost
+end
+
+--- Čeká na číslo duch vysílače?
+--- @param base_name string
+--- @param number integer
+--- @return boolean
+function M.is_reserved(base_name, number)
+  local ghost = storage.reserved and storage.reserved[channels.to_force_name(base_name, number)]
+  return ghost ~= nil and ghost.valid
+end
+
+--- Stojí entita v oblasti vysílače?
+--- @param zone WifiZone
+--- @param entity LuaEntity
+--- @return boolean
+function M.contains(zone, entity)
+  if zone.entity.surface ~= entity.surface then return false end
+  local rect, position = area.rectangle(zone.area, zone.entity.position), entity.position
+  return position.x > rect.left and position.x < rect.right and position.y > rect.top and position.y < rect.bottom
+end
+
 --- Kolik beden a nabíječek vysílače stojí mimo jeho oblast, takže čekají bez sítě.
 --- @param zone WifiZone
 --- @return integer
@@ -141,7 +169,8 @@ end
 function M.check_number(zone, number)
   if number == M.number(zone.entity) then return nil end
   if not number or number < 1 or number >= storage.channelLimit or number ~= math.floor(number) then return "invalid" end
-  if M.find(channels.parse_force_name(zone.entity.force.name), number) then return "taken" end
+  local base_name = channels.parse_force_name(zone.entity.force.name)
+  if M.find(base_name, number) or M.is_reserved(base_name, number) then return "taken" end
 end
 
 --- Změní číslo vysílače; jeho bedny a nabíječky se přečíslují s ním.
@@ -237,7 +266,7 @@ function M.free_channel(base_name)
   end
   local fallback
   for channel = 1, storage.channelLimit - 1 do
-    if not used[channel] then
+    if not used[channel] and not M.is_reserved(base_name, channel) then
       if not game.forces[channels.to_force_name(base_name, channel)] then return channel end
       fallback = fallback or channel
     end
@@ -248,10 +277,12 @@ end
 --- Postavený vysílač zaeviduje, dá mu vlastní síť (pokud ji ještě nemá) a postaví dílky oblasti.
 --- @param entity LuaEntity
 --- @param wanted WifiArea|nil převzatá oblast, jinak výchozí
-function M.on_built(entity, wanted)
+--- @param number integer|nil číslo zamluvené duchem; když ho mezitím má jiný vysílač, dostane volné
+--- @param refill boolean|nil doplňovat z pole
+function M.on_built(entity, wanted, number, refill)
   local base_name, channel = channels.parse_force_name(entity.force.name)
   if not channel then
-    channel = M.free_channel(base_name)
+    channel = number and number > 0 and number < storage.channelLimit and not M.find(base_name, number) and number or M.free_channel(base_name)
     if channel then
       set_channel(entity, channel)
     else
@@ -259,7 +290,7 @@ function M.on_built(entity, wanted)
     end
   end
   local zone = {
-    entity = entity, cells = {},
+    entity = entity, cells = {}, refill = refill,
     area = wanted and area.normalize(wanted, M.max_area()) or area.default(M.max_area()),
   }
   complete(zone)
@@ -278,13 +309,10 @@ function M.on_charger_built(entity)
   local position, best, best_distance = entity.position, nil, nil
   for _, zone in pairs(storage.zones) do
     local owner = zone.entity
-    if owner.valid and owner.surface == entity.surface and channels.parse_force_name(owner.force.name) == base_name then
-      local rect = area.rectangle(zone.area, owner.position)
-      if position.x > rect.left and position.x < rect.right and position.y > rect.top and position.y < rect.bottom then
-        local dx, dy = position.x - owner.position.x, position.y - owner.position.y
-        local distance = dx * dx + dy * dy
-        if not best or distance < best_distance then best, best_distance = owner, distance end
-      end
+    if owner.valid and channels.parse_force_name(owner.force.name) == base_name and M.contains(zone, entity) then
+      local dx, dy = position.x - owner.position.x, position.y - owner.position.y
+      local distance = dx * dx + dy * dy
+      if not best or distance < best_distance then best, best_distance = owner, distance end
     end
   end
   if best then entity.force = best.force else entity.force.print({ "logistic-wifi.charger-outside" }) end
@@ -298,7 +326,7 @@ function M.on_cloned(source, destination)
     destination.destroy()
   elseif destination.name == M.TRANSMITTER then
     local original = M.get(source)
-    M.on_built(destination, original and original.area)
+    M.on_built(destination, original and original.area, nil, original and original.refill)
   end
 end
 
@@ -326,14 +354,6 @@ function M.on_destroyed(unit_number)
   destroy_cells(zone.cells)
   release_flying(zone, (channels.parse_force_name(zone.force_name)))
   storage.zones[unit_number] = nil
-end
-
---- Duch zničené entity patří zpět straně hráče, jinak by ho roboti hlavního pole nepostavili.
---- @param ghost LuaEntity|nil
-function M.on_ghost_after_death(ghost)
-  if not ghost then return end
-  local base_name, channel = channels.parse_force_name(ghost.force.name)
-  if channel and game.forces[base_name] then ghost.force = base_name end
 end
 
 return M

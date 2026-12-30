@@ -26,20 +26,21 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Čísla Wi-Fi: pole 0, vysílače od 1; číslo v rámečku budovy (`scripts/badges.lua`), ovladač s kalkulačkou
   (`scripts/number_tool.lua`), změna čísla v okně vysílače i s jeho bednami. Wi-Fi je ve výchozím stavu uzavřená, doplňování
   z pole se zapíná ve vysílači. Převzatá okna s posuvníkem odstraněna. Ověřeno testy i klikáním ve hře.
+- Blueprinty: čísla, oblast a doplňování cestují v tagu `lw` (`scripts/blueprints.lua`), vložený vysílač dostane nové číslo
+  i se svými bednami. Číslo přežije i zničení a přestavbu. Ověřeno testy i kopírováním myší.
 - Nový vzhled vysílače: kulatý, šikmá anténa, otevírací poklop (`door_animation_up`) a pulzující světlo (`base_animation`),
   ověřeno snímky ze hry.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Blueprinty: vložený vysílač dostane nové volné číslo a jeho bedny ho převezmou (dnes si blueprint čísla nepamatuje).
-2. Oblast řízená signály (šířka, výška, posun); signály mají přednost před ručním nastavením, neplatný rozměr se nepoužije.
-3. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
+1. Oblast řízená signály (šířka, výška, posun); signály mají přednost před ručním nastavením, neplatný rozměr se nepoužije.
+2. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
 
 ## Otevřené otázky / slepé uličky
 
 - Před vydáním: snímky a GIF pro mod portál se sbírají v `docs/portal/`; doplnit další po taskech 3–6 a vyrobit vlastní `graphics/tech.png`.
-- Vysílač zatím neukládá svou síť do blueprintu (task 6) a bourání cizí sítě plánovačem hráče není ověřené (task 5).
+- Bourání cizí sítě plánovačem hráče není ověřené (task 5).
 - Při stavbě vysílače se neukazuje výsledná oblast (jen po najetí myší nebo otevření), doladit v tasku 6.
 - Vysílač bez proudu ztratí nabíjení, ale dílky oblasti síť drží dál.
 - Žluté čáry z vysílače do roboportů pole znamenají, že vysílač je v síti 0 (hlavní pole). Příčina opravena: převzatý
@@ -47,6 +48,8 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Čáry jdou vyfotit jen z okna hry se skutečným kurzorem; `take_screenshot` je nekreslí.
 - Popisky (jména) sítí zůstaly v uložených hrách (`storage.channel_labels`), ale okno pro ně teď není; vrátit v tasku 6.
 - Na české klávesnici horní řada kláves nepíše číslice; v kalkulačce pomůže numerická klávesnice nebo tlačítka.
+- Otočený blueprint bez očíslovaných beden nechá oblast neotočenou, protože otočení není z čeho poznat.
+- Neověřené: návrat zbourané budovy přes Ctrl+Z a výměna bedny za jiný typ (rychlé nahrazení), číslo se může ztratit.
 - Vlaky a stanice ve Wi-Fi: vyřešit samostatně.
 - Robot se do jiné sítě přesune změnou `force`; samotný zápis `logistic_network` na síť cizí force skončí chybou.
 - ❌ Jedna bedna ve více sítích přímo – engine to neumí (ani `linked-container`, `proxy-container`); řešení přes vysílač je ve specu.

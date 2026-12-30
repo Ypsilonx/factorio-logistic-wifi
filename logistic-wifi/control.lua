@@ -4,6 +4,7 @@ local zones = require("scripts.zones")
 local badges = require("scripts.badges")
 local area_gui = require("scripts.area_gui")
 local number_tool = require("scripts.number_tool")
+local blueprints = require("scripts.blueprints")
 local commands = require("scripts.commands")
 
 -- Replaying researched technologies on a new force raises a completion event for
@@ -254,20 +255,23 @@ script.on_event({defines.events.on_technology_effects_reset, defines.events.on_f
 
 zones.setup({ set_channel = set_channel })
 
-local built_filter = {{ filter = "name", name = zones.TRANSMITTER }, { filter = "name", name = zones.CHARGER }}
-
---- Postavená budova modu.
-local function on_built(event)
-    if event.entity.name == zones.CHARGER then zones.on_charger_built(event.entity) else zones.on_built(event.entity) end
-end
-
+-- Kromě budov modu i bedny a jejich duchové: číslo si nesou v tagu blueprintu.
+local built_filter = {
+    { filter = "name", name = zones.TRANSMITTER }, { filter = "name", name = zones.CHARGER },
+    { filter = "type", type = "logistic-container" }, { filter = "type", type = "infinity-container" },
+    { filter = "ghost_name", name = zones.TRANSMITTER }, { filter = "ghost_name", name = zones.CHARGER },
+    { filter = "ghost_type", type = "logistic-container" }, { filter = "ghost_type", type = "infinity-container" },
+}
 for _, event_name in pairs({ "on_built_entity", "on_robot_built_entity", "on_space_platform_built_entity",
     "script_raised_built", "script_raised_revive" }) do
-    script.on_event(defines.events[event_name], on_built, built_filter)
+    script.on_event(defines.events[event_name], blueprints.on_built, built_filter)
 end
 script.on_event(defines.events.on_entity_cloned, function(event) zones.on_cloned(event.source, event.destination) end)
 script.on_event(defines.events.on_object_destroyed, function(event) zones.on_destroyed(event.useful_id) end)
-script.on_event(defines.events.on_post_entity_died, function(event) zones.on_ghost_after_death(event.ghost) end)
+script.on_event(defines.events.on_post_entity_died, blueprints.on_died)
+script.on_event(defines.events.on_player_setup_blueprint, blueprints.on_setup)
+script.on_event(defines.events.on_blueprint_settings_pasted, blueprints.on_pasted_over)
+script.on_event(defines.events.on_tick, blueprints.on_tick)
 script.on_event(defines.events.on_gui_opened, area_gui.on_opened)
 script.on_event(defines.events.on_gui_closed, function(event)
     area_gui.on_closed(event)

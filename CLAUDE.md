@@ -19,6 +19,7 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 - `logistic-wifi/scripts/zones.lua` – evidence vysílačů a přidělování sítí; nová runtime logika patří do `scripts/`
 - `logistic-wifi/scripts/area.lua` – výpočet oblasti (čistá logika), `area_gui.lua` – panel a obrys, `prototypes/area_cell.lua` – dílky
 - `logistic-wifi/scripts/commands.lua` – čtení signálů po skupinách zón, `robots.lua` – půjčování a vracení robotů
+- `logistic-wifi/scripts/blueprints.lua` – čísla v blueprintech a na duchách (tag `lw`), přidělení nového čísla po vložení
 - `logistic-wifi/scripts/number_tool.lua` – Wi-Fi ovladač s kalkulačkou, `badges.lua` – čísla v rámečcích; pravidla čísel jsou v `zones.lua`
 - `logistic-wifi/scripts/supply.lua` – zásobování přes skryté bedny `logistic-wifi-store-*`; pomocné entity pozná `hidden.is_hidden`
 - Oblast = neviditelné dílky `logistic-wifi-cell-<strana>`; při procházení roboportů sítě je vynechat (`hidden.is_hidden`)

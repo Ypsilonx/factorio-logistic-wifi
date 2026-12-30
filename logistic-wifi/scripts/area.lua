@@ -55,6 +55,36 @@ function M.rectangle(area, position)
   return { left = left, top = top, right = left + area.width, bottom = top + area.height }
 end
 
+--- Otočení a převrácení blueprintu: { a, b, c, d } znamená x' = a·x + b·y, y' = c·x + d·y.
+local TURNS = {
+  { 1, 0, 0, 1 }, { 0, -1, 1, 0 }, { -1, 0, 0, -1 }, { 0, 1, -1, 0 },
+  { -1, 0, 0, 1 }, { 1, 0, 0, -1 }, { 0, 1, 1, 0 }, { 0, -1, -1, 0 },
+}
+
+--- Otočí oblast stejně, jako blueprint otočil bedny kolem vysílače.
+--- @param area WifiArea
+--- @param moves number[][] poloha beden vůči vysílači { původní x, y, nová x, y }; bez beden se oblast nezmění
+--- @return WifiArea
+function M.turn(area, moves)
+  for _, t in ipairs(TURNS) do
+    local fits = true
+    for _, m in ipairs(moves) do
+      if math.abs(t[1] * m[1] + t[2] * m[2] - m[3]) > 0.1 or math.abs(t[3] * m[1] + t[4] * m[2] - m[4]) > 0.1 then fits = false break end
+    end
+    if fits then
+      local rect = M.rectangle(area, { x = 0, y = 0 })
+      local x1, x2 = t[1] * rect.left + t[2] * rect.top, t[1] * rect.right + t[2] * rect.bottom
+      local y1, y2 = t[3] * rect.left + t[4] * rect.top, t[3] * rect.right + t[4] * rect.bottom
+      local width, height = math.abs(x2 - x1), math.abs(y2 - y1)
+      return {
+        width = width, height = height,
+        shift_x = math.min(x1, x2) + math.floor(width / 2), shift_y = math.min(y1, y2) + math.floor(height / 2),
+      }
+    end
+  end
+  return area
+end
+
 --- Pokryje obdélník čtverci o straně jeho kratší strany. Čtverce se smí překrývat, okraj ale přesně sedí.
 --- @param rect { left: number, top: number, right: number, bottom: number }
 --- @return integer side strana dílku

@@ -40,4 +40,16 @@ return {
       end
     end
   end },
+  { "oblast se otočí a převrátí s blueprintem", function()
+    local shape = { width = 20, height = 5, shift_x = 4, shift_y = 1 } -- od −6 do 14 a od −1 do 4
+    local function rect(moves)
+      local r = area.rectangle(area.turn(shape, moves), { x = 0, y = 0 })
+      return table.concat({ r.left, r.top, r.right, r.bottom }, " ")
+    end
+    A.eq(rect({}), "-6 -1 14 4", "bez beden")
+    A.eq(rect({ { 3, 2, 3, 2 } }), "-6 -1 14 4", "beze změny")
+    A.eq(rect({ { 3, 2, -2, 3 } }), "-4 -6 1 14", "o 90° doprava")
+    A.eq(rect({ { 3, 2, -3, -2 } }), "-14 -4 6 1", "o 180°")
+    A.eq(rect({ { 3, 2, -3, 2 }, { 1, 0, -1, 0 } }), "-14 -1 6 4", "zrcadlově")
+  end },
 }

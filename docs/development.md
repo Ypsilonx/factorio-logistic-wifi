@@ -27,6 +27,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Barvy obrysu oblasti | `logistic-wifi/scripts/area_gui.lua`, `COLOR_OK`, `COLOR_BAD` |
 | Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
 | Kolik balíků jednoho předmětu se objedná najednou | `logistic-wifi/scripts/supply.lua`, `MAX_STACKS` |
+| Velikost a barvy čísel u budov | `logistic-wifi/scripts/badges.lua`, `SCALE_PER_TILE`, `COLOR*` |
 | Tvar a cena nabíječky | `blender/lw_charger.py`, `logistic-wifi/prototypes/charger.lua` |
 | Kolik robotů se přesune za sekundu, jak často se čte signál | `logistic-wifi/scripts/robots.lua`, `MAX_PER_STEP`; `commands.lua`, `STEP`, `SLOTS` |
 | Rychlost pulzování světla | `logistic-wifi/prototypes/transmitter.lua`, `PULSE_SECONDS` |
@@ -38,9 +39,9 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 
 ## Ruční kontrola před vydáním
 
-- [ ] Okno kanálu u roboportu a bedny: změna, popisek, zavření přes E i Esc.
+- [ ] Panel vysílače: změna čísla (obsazené a nula neprojdou), oblast, „Doplňovat z pole“, zavření přes E i Esc.
 - [ ] Panel Wi-Fi oblast: změna rozměrů a posunu, červený obrys u neplatné oblasti, Enter i tlačítko, zavření.
-- [ ] Přepínač kanálů: označení oblasti, čísla nad entitami, úklid po odložení.
+- [ ] Wi-Fi ovladač: klik, tažení, převzetí čísla z vysílače, pravé tlačítko, čísla nad budovami a jejich úklid po odložení.
 - [ ] Kopírování nastavení mezi bednami.
 - [ ] Tipy a triky česky i anglicky.
 - [ ] `docs/mod-portal.md` popisuje jen to, co mod opravdu umí.

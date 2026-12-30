@@ -131,6 +131,7 @@ function M.ensure(zone)
 end
 
 --- Jeden krok zásobování: převezme dovezené, vrátí přebytek a upraví objednávku.
+--- Uzavřená Wi-Fi (bez zone.refill) nic neobjednává a vrátí i to, co ještě přiletí.
 --- Objednávka = chybí − volné v zóně. Zboží na cestě do vysílače odečítá engine sám, proto se nic neobjedná dvakrát.
 --- @param zone WifiZone
 function M.update(zone)
@@ -143,7 +144,7 @@ function M.update(zone)
   end
   move(stores.intake, stores.outlet)
 
-  local missing = shortages(network)
+  local missing = zone.refill and shortages(network) or {}
   local surplus = available({ stores.outlet.get_logistic_point(defines.logistic_member_index.logistic_container) })
   for key, entry in pairs(surplus) do entry.count = entry.count - (missing[key] and missing[key].count or 0) end
   move(stores.outlet, stores.back, surplus)

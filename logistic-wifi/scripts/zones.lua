@@ -10,6 +10,7 @@ local M = {}
 
 M.TRANSMITTER = "logistic-wifi-transmitter"
 M.CHARGER = "logistic-wifi-charger"
+M.TOOL = "logistic-channel-changer" -- Wi-Fi ovladač; jméno je z původního modu kvůli uloženým hrám
 M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 
 --- @class WifiZone
@@ -22,6 +23,7 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field surface LuaSurface
 --- @field stores table<string, LuaEntity> skryté bedny intake, outlet a back (scripts/supply.lua)
 --- @field request_signature string|nil naposledy zapsaná objednávka
+--- @field refill boolean|nil doplňovat z pole, co ve Wi-Fi chybí; nil = uzavřená Wi-Fi
 
 --- Přepnutí entity do sítě; dodá control.lua, kde je převzatá logika sítí.
 --- @type fun(entity: LuaEntity, channel: integer)
@@ -40,6 +42,118 @@ function M.max_area() return settings.global[M.MAX_AREA_SETTING].value end
 --- @return WifiZone|nil
 function M.get(entity)
   return entity and entity.valid and entity.name == M.TRANSMITTER and storage.zones[entity.unit_number] or nil
+end
+
+--- Typy entit, kterým hráč dává číslo ovladačem (k nim ještě nabíječka).
+local CHEST_TYPES = { "logistic-container", "infinity-container" }
+
+--- Číslo Wi-Fi, do které entita patří; 0 = pole.
+--- @param entity LuaEntity
+--- @return integer
+function M.number(entity) return select(2, channels.parse_force_name(entity.force.name)) or 0 end
+
+--- Jde entitě přiřadit číslo ovladačem?
+--- @param entity LuaEntity
+--- @return boolean
+function M.is_assignable(entity)
+  if not entity.valid or hidden.is_hidden(entity.name) then return false end
+  if entity.name == M.CHARGER then return true end
+  return (entity.type == "logistic-container" or entity.type == "infinity-container") and entity.prototype.logistic_mode ~= nil
+end
+
+--- Bedny a nabíječky na povrchu, které patří dané straně.
+--- @param surface LuaSurface
+--- @param forces ForceID|ForceID[]
+--- @return LuaEntity[]
+local function assignable(surface, forces)
+  local result = {}
+  for _, filter in pairs({ { type = CHEST_TYPES, force = forces }, { name = M.CHARGER, force = forces } }) do
+    for _, entity in pairs(surface.find_entities_filtered(filter)) do
+      if M.is_assignable(entity) then result[#result + 1] = entity end
+    end
+  end
+  return result
+end
+
+--- Všechny očíslované budovy hráče na povrchu: bedny, nabíječky i vysílače (včetně čísla 0).
+--- @param surface LuaSurface
+--- @param force LuaForce
+--- @return LuaEntity[]
+function M.numbered(surface, force)
+  local base_name = channels.parse_force_name(force.name)
+  local forces = {}
+  for name in pairs(game.forces) do
+    if channels.parse_force_name(name) == base_name then forces[#forces + 1] = name end
+  end
+  local result = assignable(surface, forces)
+  for _, zone in pairs(storage.zones) do
+    local entity = zone.entity
+    if entity.valid and entity.surface == surface and channels.parse_force_name(entity.force.name) == base_name then
+      result[#result + 1] = entity
+    end
+  end
+  return result
+end
+
+--- Vysílač s daným číslem.
+--- @param base_name string strana hráče
+--- @param number integer
+--- @return WifiZone|nil
+function M.find(base_name, number)
+  for _, zone in pairs(storage.zones) do
+    if zone.entity.valid and zone.entity.force.name == channels.to_force_name(base_name, number) then return zone end
+  end
+end
+
+--- Kolik beden a nabíječek vysílače stojí mimo jeho oblast, takže čekají bez sítě.
+--- @param zone WifiZone
+--- @return integer
+function M.outside(zone)
+  if M.number(zone.entity) == 0 then return 0 end
+  local count = 0
+  for _, entity in pairs(assignable(zone.entity.surface, zone.entity.force)) do
+    if not entity.logistic_network then count = count + 1 end
+  end
+  return count
+end
+
+--- Přiřadí entitám číslo.
+--- @param entities LuaEntity[]
+--- @param number integer
+--- @return integer changed kolika entitám patří nové číslo
+--- @return integer outside kolik z nich je mimo oblast své Wi-Fi
+function M.assign(entities, number)
+  local changed, outside = 0, 0
+  for _, entity in pairs(entities) do
+    if entity.valid then
+      set_channel(entity, number)
+      changed = changed + 1
+      if number > 0 and not entity.logistic_network then outside = outside + 1 end
+    end
+  end
+  return changed, outside
+end
+
+--- Může mít vysílač toto číslo?
+--- @param zone WifiZone
+--- @param number number|nil
+--- @return string|nil problem invalid | taken (texty number-* v locale)
+function M.check_number(zone, number)
+  if number == M.number(zone.entity) then return nil end
+  if not number or number < 1 or number >= storage.channelLimit or number ~= math.floor(number) then return "invalid" end
+  if M.find(channels.parse_force_name(zone.entity.force.name), number) then return "taken" end
+end
+
+--- Změní číslo vysílače; jeho bedny a nabíječky se přečíslují s ním.
+--- @param zone WifiZone
+--- @param number integer
+--- @return string|nil problem viz check_number
+function M.renumber(zone, number)
+  local problem, old = M.check_number(zone, number), M.number(zone.entity)
+  if problem or number == old then return problem end
+  local followers = old > 0 and assignable(zone.entity.surface, zone.entity.force) or {}
+  set_channel(zone.entity, number)
+  M.assign(followers, number)
 end
 
 --- Zničí dílky.
@@ -63,18 +177,6 @@ local function rebuild_cells(zone)
   destroy_cells(old)
 end
 
---- Bedny a další logistické entity dané sítě kromě roboportů.
-local function members(network)
-  local result = {}
-  if not network then return result end
-  for _, list in pairs({ network.providers, network.empty_providers, network.requesters, network.storages }) do
-    for _, entity in pairs(list) do
-      if entity.type ~= "character" then result[entity.unit_number or #result + 1] = entity end
-    end
-  end
-  return result
-end
-
 --- Nastaví oblast vysílače.
 --- @param zone WifiZone
 --- @param wanted WifiArea
@@ -83,14 +185,9 @@ end
 function M.set_area(zone, wanted)
   local normalized, problem = area.normalize(wanted, M.max_area())
   if not normalized then return problem end
-  local before = members(zone.cells[1] and zone.cells[1].logistic_network)
   zone.area = normalized
   rebuild_cells(zone)
-  local orphans = 0
-  for _, entity in pairs(before) do
-    if entity.valid and not entity.logistic_network then orphans = orphans + 1 end
-  end
-  return nil, orphans
+  return nil, M.outside(zone)
 end
 
 --- Doplní údaje, které zóně chybějí (nový vysílač nebo uložená hra ze starší verze).

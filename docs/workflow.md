@@ -9,7 +9,7 @@ co z toho už existuje, říká `STATUS.md`.
 2. **Wi-Fi** vznikne postavením vysílače uvnitř pole. Wi-Fi může být víc a mohou se překrývat.
    Tvar oblasti si hráč nastaví, třeba 5 × 20 podél výrobní linky; omezený je jen celkový obsah.
 3. Bedna i robot patří vždy **právě jedné síti**: poli, nebo jedné Wi-Fi. **Nerozhoduje, kde bedna stojí, ale které
-   síti patří.** Nová bedna patří poli, do Wi-Fi ji přepne hráč.
+   síti patří.** Pole má vždy číslo 0, vysílače od 1 výš. Nová bedna patří poli, do Wi-Fi ji hráč přiřadí číslem.
 4. **Co má být pro všechny, nech v poli. Do Wi-Fi přepni jen to, co má být pouze pro ni.**
 
 ![Jedno pole a tři Wi-Fi](img/wifi-prehled.jpg)
@@ -18,18 +18,30 @@ co z toho už existuje, říká `STATUS.md`.
 
 | Bedna | Patří | Kdo ji obsluhuje |
 |---|---|---|
-| nabízející, skladová (výchozí) | poli | roboti pole; přes vysílače zásobuje i všechny Wi-Fi |
+| nabízející, skladová (výchozí) | poli | roboti pole; přes vysílače zásobuje i Wi-Fi se zapnutým doplňováním |
 | nabízející přepnutá do Wi-Fi | té Wi-Fi | jen její roboti, pole ji nevidí |
 | poptávková (výchozí) | poli | roboti pole |
 | poptávková přepnutá do Wi-Fi | té Wi-Fi | jen její roboti |
 
-Bedna přepnutá do Wi-Fi má značku v barvě své sítě.
+Číslo se ukáže vlevo dole v rámečku po najetí myší na vysílač nebo přiřazenou bednu.
+
+## Přiřazování Wi-Fi ovladačem
+
+Ovladač je v liště zkratek. S ním v ruce jsou vidět čísla všech budov, i nuly.
+
+- **Klik na bednu nebo tažení přes víc beden** otevře kalkulačku; číslo se potvrdí Enterem. Neexistující Wi-Fi nejde zadat.
+- **Klik na vysílač** převezme jeho číslo, další bedny stačí jen klikat. Platí do odložení ovladače.
+- **Pravé tlačítko** vrátí bednu poli. **Shift + klik** otevře kalkulačku i s převzatým číslem.
+- Číslo vysílače se mění v jeho okně a jeho bedny a nabíječky se přečíslují s ním. Nula ani cizí číslo nejde zadat.
+- Bedna mimo oblast svého vysílače čeká; vysílač ukáže, kolik jich je.
 
 ## Suroviny z pole do Wi-Fi
 
 ![Dvě cesty surovin](img/wifi-detail.jpg)
 
-- **Automaticky přes vysílač (1 → 2):** vysílač zjistí, co bednám jeho Wi-Fi chybí, objedná to z pole a roboti Wi-Fi
+Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží jen mezi sebou.
+
+- **Automaticky přes vysílač (1 → 2):** po zapnutí volby „Doplňovat z pole“ v okně vysílače vysílač zjistí, co bednám jeho Wi-Fi chybí, objedná to z pole a roboti Wi-Fi
   to rozvezou.
 - **Vlastní přechod (A → B):** poptávková bedna pole → překladač → nabízející bedna Wi-Fi. Hodí se, když chce hráč
   mít zásobu Wi-Fi pod kontrolou.
@@ -52,7 +64,7 @@ Bedna přepnutá do Wi-Fi má značku v barvě své sítě.
 
 1. V poli je sklad železa v běžných nabízejících bednách.
 2. Hráč postaví vysílač „Výroba“ a pošle mu signál `logistický robot = 20`.
-3. U továrny postaví poptávkovou bednu na 300 železa a přepne ji na „Výrobu“.
+3. U továrny postaví poptávkovou bednu na 300 železa, přiřadí jí číslo „Výroby“ a u vysílače zapne „Doplňovat z pole“.
 4. Vysílač železo objedná z pole a roboti „Výroby“ ho dovezou k továrně.
 5. Hotová kola dá překladač do nabízející bedny, která zůstala v poli. Jsou k dispozici všem.
 

@@ -7,11 +7,15 @@ Date: 2026-12-30
     - Added the Wi-Fi transmitter, a small roboport that creates its own network inside the roboport field.
     - The area of a transmitter can be any rectangle, for example 5 x 20. Only its total size is limited (map setting).
     - A transmitter borrows robots from the surrounding roboport network by circuit signal: send the robot item with the wanted count.
-    - A transmitter orders what the requester chests of its network are missing from the main field and returns leftovers.
+    - A Wi-Fi network is closed by default. Turn on "Refill from the main field" to let the transmitter order what its chests are missing.
+    - Every transmitter has a number, the main field is always 0. Hovering a transmitter or its chest shows the number.
+    - Wi-Fi remote: click chests and enter a number, or click a transmitter first to pick up its number. Right click returns chests to the main field.
+    - Changing the number of a transmitter also changes its chests and chargers.
     - Added the Wi-Fi charger, a small building that charges the robots of the network it stands in.
     - Added Tips and tricks entries.
     - Added the "logistic-wifi" remote interface.
   Changes:
+    - The channel windows with a slider were replaced by the Wi-Fi remote and the transmitter panel.
     - The default limit of networks is now 30.
   Locale:
     - Added Czech translation.

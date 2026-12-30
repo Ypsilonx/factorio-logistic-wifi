@@ -1,23 +1,6 @@
 -- data.lua
 
 
--- GUI styles
-local default_gui = data.raw["gui-style"].default
-default_gui["logiNetChannels_textfield_edit_channel"] = {
-    type = "textbox_style",
-    minimal_width = 40,
-    maximal_width = 40,
-    font = "default-large-semibold",
-    width = 150 -- Copied from 1.1 style 'search_textfield_with_fixed_width'
-}
-
-default_gui["logiNetChannels_slider_edit_channel"] = {
-    type = "slider_style",
-    parent = "notched_slider",
-    natural_width = 240
-}
-
-
 -- Technology prototypes
 data:extend({
     {
@@ -55,7 +38,19 @@ data:extend({
 })
 
 
--- Channel changer tool
+--- Režim výběru ovladače. Vysílač a nabíječka jsou roboporty; co ze zbytku nejde přiřadit, vyřadí scripts/number_tool.lua.
+local function selectionMode()
+    return {
+        border_color = data.raw["upgrade-item"]["upgrade-planner"].select.border_color,
+        cursor_box_type = "copy",
+        mode = {"entity-with-owner"},
+        entity_type_filters = {"logistic-container", "infinity-container", "roboport"},
+        started_sound = { filename = "__core__/sound/upgrade-select-start.ogg" },
+        ended_sound = { filename = "__core__/sound/upgrade-select-end.ogg" }
+    }
+end
+
+-- Wi-Fi ovladač
 local channelChanger = {
     type = "selection-tool",
     name = "logistic-channel-changer",
@@ -67,22 +62,9 @@ local channelChanger = {
     hidden = true,
     subgroup = "other",
     stack_size = 1,
-    select = {
-        border_color = data.raw["upgrade-item"]["upgrade-planner"].select.border_color,
-        cursor_box_type = "copy",
-        mode = {"nothing"},
-        started_sound = { filename = "__core__/sound/upgrade-select-start.ogg" },
-        -- TODO: figure out why this won't play
-        ended_sound = { filename = "__core__/sound/upgrade-select-end.ogg" }
-    },
-    alt_select = {
-        border_color = data.raw["upgrade-item"]["upgrade-planner"].select.border_color,
-        cursor_box_type = "copy",
-        mode = {"nothing"},
-        started_sound = { filename = "__core__/sound/upgrade-select-start.ogg" },
-        -- TODO: figure out why this won't play
-        ended_sound = { filename = "__core__/sound/upgrade-select-end.ogg" }
-    }
+    select = selectionMode(),
+    alt_select = selectionMode(),
+    reverse_select = selectionMode(),
 }
 
 local channelChangerShortcut = {

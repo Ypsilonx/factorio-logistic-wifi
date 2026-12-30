@@ -47,6 +47,11 @@ return {
       request(ctx, WANTED)
     end,
     steps = {
+      -- Uzavřená Wi-Fi (výchozí stav) si z pole nic nevezme
+      { ticks = 300, run = function(ctx)
+        if in_field(ctx) ~= START then error("uzavřená Wi-Fi si vzala zboží z pole") end
+        remote.call("logistic-wifi", "set_refill", ctx.tx, true)
+      end },
       { ticks = 100, limit = 1500, ready = function(ctx) return ctx.chest.get_item_count("iron-plate") >= WANTED end,
         run = function() end },
       -- Rezerva, ve které by se projevilo zboží objednané navíc

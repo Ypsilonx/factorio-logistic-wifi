@@ -13,7 +13,7 @@ Enjoying the mod? You can support its development:
 ## Features
 
 - Up to 50 separate networks per force, in the same area.
-- Pick a network in the roboport or chest window, or drag the Logistic Channel Changer over many entities.
+- Every transmitter has a number. Click chests with the Wi-Fi remote and enter it, or click the transmitter first to pick it up.
 - Robot and inserter research bonuses apply to every network.
 - Switches over saves from Logistic Network Channels and its 2.1 fork. Back up your save first.
 

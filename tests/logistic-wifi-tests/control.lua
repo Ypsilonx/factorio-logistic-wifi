@@ -7,6 +7,7 @@ runner.register(require("cases.area"))
 runner.register(require("cases.robots"))
 runner.register(require("cases.supply"))
 runner.register(require("cases.isolation"))
+runner.register(require("cases.numbers"))
 
 script.on_init(runner.on_init)
 script.on_load(runner.on_load)

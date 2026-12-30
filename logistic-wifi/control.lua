@@ -1,114 +1,10 @@
---control.lua
-
--- TODO: fix bug by which Spidertron channel badge cannot be seen unless it is within range of a
---       Roboport.  This is due to how I'm searching for logistic entities; I'm only searching
---       within networks.  Spidertrons won't always be within range of a network.
---       This also has potential implications for inserters, etc. too; sometimes they may have
---       logistic support enabled, but not be within range of a roboport.  I might have to rethink
---       how I've implemented the entity search logic.
-
-local util = require("control.util")
-local guis = require("control.guis")
+-- control.lua: převzaté přepínání sítí (force podle čísla) a napojení událostí na moduly ve scripts/.
 local channels = require("control.channels")
-local badges = require("control.badges")
 local zones = require("scripts.zones")
-local hidden = require("scripts.hidden")
+local badges = require("scripts.badges")
 local area_gui = require("scripts.area_gui")
+local number_tool = require("scripts.number_tool")
 local commands = require("scripts.commands")
-
--- Forward declarations for local functions that require them (TODO: reorganize code to avoid this)
-local update_changer_gui
-local update_editor_gui
-local update_hover_gui
-
-local function is_map_multichannel()
-    local channelLimit = storage.channelLimit
-    return channelLimit ~= nil and channelLimit > 1
-end
-
-local function is_hover_enabled(player)
-    return settings.get_player_settings(player)["logiNetChannels-show-hover"].value
-end
-
-local function has_logistic_channels(entity)
-    local function is_channel_tech_researched(force)
-        -- Channel tech is considered to be researched for the purposes of mod features if it is disabled
-        -- Research belongs to the owning force, including for entities already on a channel.
-        local base_name = channels.parse_force_name(force.name)
-        local channelTech = (game.forces[base_name] or force).technologies["logistic-channels"]
-        return (not channelTech.enabled) or channelTech.researched
-    end
-    
-    local function is_logistics_entity(entity)
-        -- Note:  the parameter value MUST be a LuaEntity!  There is no way to safely check the type
-        -- of an arbitrary Factorio object, so this must be the caller's responsibility
-        local function has_logistic_network()
-            return (entity and entity.logistic_network) ~= nil
-        end
-        local function has_logistic_points()
-            return (entity and entity.get_logistic_point) ~= nil and #entity.get_logistic_point() > 0;
-        end
-    
-        return has_logistic_network() or has_logistic_points()
-    end
-
-    return entity and entity.type ~= "character"
-        and not hidden.is_hidden(entity.name)
-        and is_channel_tech_researched(entity.force)
-        and is_logistics_entity(entity)
-end
-
-local function entities_with_channels(entities)
-    local result = {}
-    for _, entity in pairs(entities) do
-        if has_logistic_channels(entity) then
-            table.insert(result, entity)
-        end
-    end
-    return result
-end
-
-local function find_all_logistic_entities(force, surfaceName)
-    local function entity_filter(entity)
-        return entity.type ~= "character"
-    end
-
-    local results = {}
-
-    local surfaceNetworks = force.logistic_networks[surfaceName]
-    if surfaceNetworks and #surfaceNetworks > 0 then
-        for _, network in pairs(surfaceNetworks) do
-            if network and network.valid then
-                for _, cell in pairs(network.cells) do
-                    table.insert(results, cell.owner)
-                end
-                util.table_appendArrayFiltered(results, network.providers, entity_filter)
-                util.table_appendArrayFiltered(results, network.empty_providers, entity_filter)
-                util.table_appendArrayFiltered(results, network.requesters, entity_filter)
-                util.table_appendArrayFiltered(results, network.storages, entity_filter)
-                util.table_appendArrayFiltered(results, network.logistic_members, entity_filter)
-                -- This actually works, but is not very performant
-                --util.table_appendArray(results, network.robots)
-            end
-        end
-    end
-
-    return results
-end
-
-local function get_friends_of(target_force)
-    local result = {}
-    for _, force in pairs(game.forces) do
-        if force == target_force or target_force.get_friend(force) then
-            table.insert(result, force)
-        end
-    end
-    return result
-end
-
-local function has_entity_opened(player)
-    return player.opened_gui_type == defines.gui_type.entity
-end
 
 -- Replaying researched technologies on a new force raises a completion event for
 -- each one. Other mods may scan the whole map in every callback. Mirror the
@@ -155,7 +51,6 @@ end
 local function set_channels(entities, channel)
     local baseForceCache = {}
     local newForceCache = {}
-    local updatedEntities = {}
 
     for _, entity in pairs(entities) do
         if entity.force.name ~= 'neutral' then
@@ -180,110 +75,13 @@ local function set_channels(entities, channel)
             if (entity.force ~= new_force) then
                 entity.force = new_force
                 zones.on_channel_changed(entity)
-                table.insert(updatedEntities, entity)
             end
-        end
-    end
-
-    for _, player in pairs(game.connected_players) do
-        if is_hover_enabled(player) and has_logistic_channels(player.selected) then
-            update_hover_gui(player)
-        end
-
-        for _, entity in pairs(updatedEntities) do
-            badges.updateIfValid(player.index, entity, channel)
         end
     end
 end
 
 local function set_channel(entity, channel)
     set_channels({entity}, channel)
-end
-
-local function get_channel_label(channel_force_name)
-    storage.channel_labels = storage.channel_labels or {}
-    return storage.channel_labels[channel_force_name] or ''
-end
-
-local function set_channel_label(channel_force_name, label)
-    storage.channel_labels = storage.channel_labels or {}
-    
-    local _, channel = channels.parse_force_name(channel_force_name)
-    if channel and channel > 0 then
-        if label == '' then
-            label = nil;
-        end
-        storage.channel_labels[channel_force_name] = label;
-    end
-end
-
-local function is_holding_changer(player)
-    return player.cursor_stack and player.cursor_stack.valid_for_read
-        and player.cursor_stack.name == "logistic-channel-changer"
-end
-
-local function show_hide_guis(player)
-    -- NOTE: this function is called on_tick so keep performance in mind!
-
-    local hover = guis.hover_gui(player)
-    local editor = guis.editor_gui(player)
-    local changer = guis.changer_gui(player)
-    
-    local show = nil
-    if is_map_multichannel() then
-        if has_entity_opened(player) and has_logistic_channels(player.opened) then
-            show = "editor"
-        elseif is_holding_changer(player) then
-            show = "changer"
-        elseif is_hover_enabled(player) and has_logistic_channels(player.selected) then
-            show = "hover"
-        end
-        
-        if show == "editor" and not editor.visible then
-            editor.sliderRow.slider.set_slider_minimum_maximum(0, storage.channelLimit - 1)
-            update_editor_gui(player, get_channel(player.opened))
-        elseif show == "changer" and not changer.visible then
-            update_changer_gui(player, changer.sliderRow.slider.slider_value)
-        elseif show == "hover" then
-            update_hover_gui(player)
-        end
-    end
-
-    editor.visible = (show == "editor")
-    hover.visible = (show == "hover")
-    changer.visible = (show == "changer")
-end
-
-update_editor_gui = function(player, channel)
-    if channel and channel > 0 then
-        local base_force_name, _ = channels.parse_force_name(player.opened.force.name)
-        local channel_force_name = channels.to_force_name(base_force_name, channel)
-        guis.update_editor(player, channel, get_channel_label(channel_force_name))
-    else
-        -- Note: channel_label can be nil; it isn't used for the default channel
-        guis.update_editor(player, 0, nil)
-    end
-end
-
-update_hover_gui = function(player)
-    local channel_force_name = player.selected.force.name
-    local _, channel = channels.parse_force_name(channel_force_name)
-
-    if channel and channel > 0 then
-        guis.update_hover(player, channel, get_channel_label(channel_force_name))
-    else
-        guis.update_hover(player, 0, {"logiNetChannel.default_label"})
-    end
-end
-
-update_changer_gui = function(player, channel)
-    if channel and channel > 0 then
-        local channel_force_name = channels.to_force_name(player.force.name, channel)
-        guis.update_changer(player, channel, get_channel_label(channel_force_name))
-    else
-        -- Note: channel_label can be nil; it isn't used for the default channel
-        guis.update_changer(player, 0, nil)
-    end
 end
 
 local function syncChannelLimit()
@@ -414,10 +212,6 @@ script.on_configuration_changed(
                 refresh_logistics(force)
             end
         end
-
-        for name, player in pairs(game.players) do
-            guis.reset_guis(player)
-        end
     end
 )
 
@@ -430,112 +224,17 @@ script.on_event(defines.events.on_runtime_mod_setting_changed,
     end
 )
 
-script.on_event(defines.events.on_gui_value_changed,
-    function(event)
-        local player = game.get_player(event.player_index)
-
-        local editor = guis.editor_gui(player);
-        if editor.visible and event.element == editor.sliderRow.slider then
-            local channel = editor.sliderRow.slider.slider_value
-            update_editor_gui(player, channel)
-        end
-
-        local changer = guis.changer_gui(player);
-        if changer.visible and event.element == changer.sliderRow.slider then
-            local channel = changer.sliderRow.slider.slider_value
-            update_changer_gui(player, channel)
-        end
-    end
-)
-
-script.on_event(defines.events.on_gui_confirmed,
-    function(event)
-        area_gui.on_confirmed(event)
-        local player = game.get_player(event.player_index)
-        if player == nil then return end
-
-        local editor = guis.editor_gui(player);
-        if editor.visible and event.element == editor.sliderRow.textfield then
-            local channel = channels.parse_nearest_channel(editor.sliderRow.textfield.text)
-            update_editor_gui(player, channel)
-        elseif editor.visible and event.element == editor.labelRow.textfield then
-            local channel = channels.parse_nearest_channel(editor.sliderRow.textfield.text)
-            local base_force_name, _ = channels.parse_force_name(player.opened.force.name)
-            local channel_force_name = channels.to_force_name(base_force_name, channel)
-            set_channel_label(channel_force_name, editor.labelRow.textfield.text)
-        end
-
-        local changer = guis.changer_gui(player);
-        if changer.visible and event.element == changer.sliderRow.textfield then
-            local channel = channels.parse_nearest_channel(changer.sliderRow.textfield.text)
-            update_changer_gui(player, channel)
-        elseif changer.visible and event.element == changer.labelRow.textfield then
-            local channel = channels.parse_nearest_channel(changer.sliderRow.textfield.text)
-            local base_force_name, _ = channels.parse_force_name(player.force.name)
-            local channel_force_name = channels.to_force_name(base_force_name, channel)
-            set_channel_label(channel_force_name, changer.labelRow.textfield.text)
-        end
-
-        -- Apply new channel label setting
-        
-    end
-)
-
-script.on_event(defines.events.on_player_cursor_stack_changed,
-    function(event)
-        local player = game.get_player(event.player_index)
-        if player == nil then return end
-
-        if is_holding_changer(player) then
-            local friendlyForces = get_friends_of(player.force)
-            
-            local foundEntities = {}
-            for _, force in pairs(friendlyForces) do
-                local entities = find_all_logistic_entities(force, player.surface.name)
-                util.table_appendArray(foundEntities, entities_with_channels(entities))
-            end
-
-            for _, entity in pairs(foundEntities) do
-                local channel = get_channel(entity)
-                badges.createOrUpdate(player.index, entity, channel)
-            end
-        else
-            badges.destroyAll(player.index)
-        end
-    end
-)
-
-script.on_event(defines.events.on_gui_closed,
-    function(event)
-        area_gui.on_closed(event)
-        if event.gui_type == defines.gui_type.entity and is_map_multichannel() then
-            local entity = event.entity
-            if entity and has_logistic_channels(entity) then
-                local player = game.get_player(event.player_index)
-                local editor = guis.editor_gui(player);
-                
-                -- Apply new channel setting
-                local channel = editor.sliderRow.slider.slider_value
-                set_channel(entity, channel)
-            end
-        end
-    end
-)
-
 script.on_event(defines.events.on_entity_settings_pasted,
     function(event)
-        if is_map_multichannel() then
-            local source = event.source;
-            local destination = event.destination;
-            if has_logistic_channels(source) and has_logistic_channels(destination) then
-                local player = game.get_player(event.player_index)
-                
-                local channel = get_channel(source)
-                set_channel(destination, channel)
-            end
+        -- Číslo vysílače se nekopíruje, dvě Wi-Fi se stejným číslem by se spojily.
+        local source, destination = event.source, event.destination
+        if zones.is_assignable(source) and zones.is_assignable(destination) then
+            zones.assign({ destination }, zones.number(source))
+            badges.refresh_all()
         end
     end
 )
+
 
 script.on_event({defines.events.on_research_finished, defines.events.on_research_reversed},
     function(event)
@@ -546,50 +245,6 @@ script.on_event({defines.events.on_research_finished, defines.events.on_research
 script.on_event({defines.events.on_technology_effects_reset, defines.events.on_force_reset},
     function(event)
         refresh_logistics(event.force)
-    end
-)
-
-script.on_event(defines.events.on_mod_item_opened,
-    function(event)
-        game.print("on_mod_item_opened")
-        if event.item.name == 'logistic-channel-changer' then
-            game.print("logistic-channel-changer: item opened")
-        end
-    end
-)
-
-script.on_event(defines.events.on_player_selected_area,
-    function(event)
-        -- game.print("test")
-
-        if event.item == 'logistic-channel-changer' then
-            local player = game.get_player(event.player_index)
-            if player == nil then return end
-            
-            local friendlyForces = get_friends_of(player.force)
-
-            local entities = event.surface.find_entities_filtered {
-                area = event.area,
-                force = friendlyForces
-            }
-            local entitiesWithChannels = entities_with_channels(entities)
-
-            if #entitiesWithChannels > 0 then
-                local channel = guis.changer_gui(player).sliderRow.slider.slider_value
-                --game.print("logistic-channel-changer: updating "..tostring(#entitiesWithChannels).." entities to channel "..channel)
-                set_channels(entitiesWithChannels, channel)
-            end
-        end
-    end
-)
-
-script.on_event(defines.events.on_tick,
-    function(event)
-        if is_map_multichannel() then
-            for _, player in pairs(game.connected_players) do
-                show_hide_guis(player)
-            end
-        end
     end
 )
 
@@ -613,19 +268,34 @@ end
 script.on_event(defines.events.on_entity_cloned, function(event) zones.on_cloned(event.source, event.destination) end)
 script.on_event(defines.events.on_object_destroyed, function(event) zones.on_destroyed(event.useful_id) end)
 script.on_event(defines.events.on_post_entity_died, function(event) zones.on_ghost_after_death(event.ghost) end)
-script.on_event(defines.events.on_gui_opened, function(event)
-    area_gui.on_opened(event)
-    -- Převzatý panel sítě při zavření okna zapíše svůj posuvník do entity. Naplnit ho proto hned, ne až v on_tick:
-    -- při přechodu z jiné budovy by jinak v něm zůstalo její číslo a vysílač by spadl do hlavního pole.
-    if event.entity and has_logistic_channels(event.entity) then
-        local player = game.get_player(event.player_index)
-        guis.editor_gui(player).sliderRow.slider.set_slider_minimum_maximum(0, storage.channelLimit - 1)
-        update_editor_gui(player, get_channel(event.entity))
-    end
+script.on_event(defines.events.on_gui_opened, area_gui.on_opened)
+script.on_event(defines.events.on_gui_closed, function(event)
+    area_gui.on_closed(event)
+    number_tool.on_closed(event)
 end)
-script.on_event(defines.events.on_gui_text_changed, area_gui.on_text_changed)
-script.on_event(defines.events.on_gui_click, area_gui.on_click)
-script.on_event(defines.events.on_selected_entity_changed, area_gui.on_selected)
+script.on_event(defines.events.on_gui_text_changed, function(event)
+    area_gui.on_text_changed(event)
+    number_tool.on_text_changed(event)
+end)
+script.on_event(defines.events.on_gui_confirmed, function(event)
+    area_gui.on_confirmed(event)
+    number_tool.on_confirmed(event)
+end)
+script.on_event(defines.events.on_gui_click, function(event)
+    area_gui.on_click(event)
+    number_tool.on_click(event)
+end)
+script.on_event(defines.events.on_gui_checked_state_changed, area_gui.on_checked)
+script.on_event(defines.events.on_selected_entity_changed, function(event)
+    area_gui.on_selected(event)
+    local player = game.get_player(event.player_index)
+    if not badges.holds_tool(player) then badges.refresh(player) end
+end)
+script.on_event(defines.events.on_player_cursor_stack_changed, number_tool.on_cursor_changed)
+script.on_event(defines.events.on_player_changed_surface, number_tool.on_cursor_changed)
+script.on_event(defines.events.on_player_selected_area, number_tool.on_selected_area)
+script.on_event(defines.events.on_player_alt_selected_area, number_tool.on_alt_selected_area)
+script.on_event(defines.events.on_player_reverse_selected_area, number_tool.on_reverse_selected_area)
 script.on_nth_tick(commands.STEP, function(event) commands.on_step(event.tick) end)
 
 -----------------------------------------------------------
@@ -656,6 +326,15 @@ remote.add_interface("logistic-wifi", {
     --- @param entity LuaEntity
     --- @return WifiArea
     get_area = function(entity) return zones.get(entity).area end,
+    --- Změní číslo vysílače i jeho beden.
+    --- @param entity LuaEntity
+    --- @param number integer
+    --- @return string|nil problem invalid | taken
+    renumber = function(entity, number) return zones.renumber(zones.get(entity), number) end,
+    --- Zapne nebo vypne doplňování Wi-Fi z pole.
+    --- @param entity LuaEntity
+    --- @param enabled boolean
+    set_refill = function(entity, enabled) zones.get(entity).refill = enabled end,
     --- Vrátí roboty půjčené vysílačem podle druhu (klíč „jméno/kvalita“).
     --- @param entity LuaEntity
     --- @return table

@@ -23,14 +23,18 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   jako vysílač a nejnižší prioritu (`scripts/hidden.lua`). Čeká na potvrzení od uživatele ve hře.
 - Task 4 plánu: zásobování z pole přes tři skryté bedny ve vysílači (`scripts/supply.lua`) a Wi-Fi nabíječka. Materiál na duchy
   zatím neobjednává, přijde s taskem 5.
+- Čísla Wi-Fi: pole 0, vysílače od 1; číslo v rámečku budovy (`scripts/badges.lua`), ovladač s kalkulačkou
+  (`scripts/number_tool.lua`), změna čísla v okně vysílače i s jeho bednami. Wi-Fi je ve výchozím stavu uzavřená, doplňování
+  z pole se zapíná ve vysílači. Převzatá okna s posuvníkem odstraněna. Ověřeno testy i klikáním ve hře.
 - Nový vzhled vysílače: kulatý, šikmá anténa, otevírací poklop (`door_animation_up`) a pulzující světlo (`base_animation`),
   ověřeno snímky ze hry.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně objednání materiálu na duchy.
-2. Ruční vyzkoušení převzatých oken a nástroje ve hře (headless ověřit nejde).
+1. Blueprinty: vložený vysílač dostane nové volné číslo a jeho bedny ho převezmou (dnes si blueprint čísla nepamatuje).
+2. Oblast řízená signály (šířka, výška, posun); signály mají přednost před ručním nastavením, neplatný rozměr se nepoužije.
+3. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
 
 ## Otevřené otázky / slepé uličky
 
@@ -41,9 +45,9 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Žluté čáry z vysílače do roboportů pole znamenají, že vysílač je v síti 0 (hlavní pole). Příčina opravena: převzatý
   panel při zavření zapisoval neaktuální číslo sítě (přechod z roboportu rovnou na vysílač), viz `on_gui_opened`.
 - Čáry jdou vyfotit jen z okna hry se skutečným kurzorem; `take_screenshot` je nekreslí.
+- Popisky (jména) sítí zůstaly v uložených hrách (`storage.channel_labels`), ale okno pro ně teď není; vrátit v tasku 6.
+- Na české klávesnici horní řada kláves nepíše číslice; v kalkulačce pomůže numerická klávesnice nebo tlačítka.
 - Vlaky a stanice ve Wi-Fi: vyřešit samostatně.
-- Okna se kontrolují každý tick pro každého hráče (`show_hide_guis`) – nahradit událostmi.
-- `on_mod_item_opened` vypisuje ladicí text do chatu (převzato).
 - Robot se do jiné sítě přesune změnou `force`; samotný zápis `logistic_network` na síť cizí force skončí chybou.
 - ❌ Jedna bedna ve více sítích přímo – engine to neumí (ani `linked-container`, `proxy-container`); řešení přes vysílač je ve specu.
 - ❌ Přímé příkazy vanilla robotům – API je neumí (`robot_order_queue` je jen ke čtení).

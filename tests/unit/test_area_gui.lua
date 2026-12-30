@@ -4,38 +4,15 @@
 --- nekolidují s vlastnostmi LuaGuiElement.
 local A = require("assert")
 local area = require("scripts.area")
-
---- Vlastnosti a metody LuaGuiElement, které panel používá; prvek se tak jmenovat nesmí.
-local RESERVED = { add = true, destroy = true, style = true, text = true, caption = true, enabled = true, parent = true, name = true, type = true, state = true }
-
---- Vytvoří napodobeninu prvku GUI; čtení neznámé vlastnosti je chyba jako ve hře.
-local function element(spec, parent)
-  local self = { type = spec.type, name = spec.name or "", text = spec.text or "", caption = spec.caption or "", enabled = true, parent = parent, style = {} }
-  local children = {}
-  function self.add(child_spec)
-    A.truthy(not RESERVED[child_spec.name], "jméno prvku " .. tostring(child_spec.name))
-    local child = element(child_spec, self)
-    if child_spec.name then
-      A.truthy(not children[child_spec.name], "duplicitní prvek " .. child_spec.name)
-      children[child_spec.name] = child
-    end
-    return child
-  end
-  function self.destroy() parent.forget(self.name) end
-  function self.forget(name) children[name] = nil end
-  return setmetatable(self, { __index = function(_, key)
-    if children[key] then return children[key] end
-    if parent and not string.find(key, "^lw_") then error("neznámá vlastnost prvku: " .. tostring(key)) end
-  end })
-end
+local element = require("fake_gui").element
 
 --- Připraví svět s jedním hráčem a otevřeným vysílačem; vrátí modul, hráče, zónu a seznam obrysů.
 local function world()
   local outlines = {}
   local entity = { valid = true, name = "logistic-wifi-transmitter", position = { x = 0, y = 0 }, surface = "s" }
-  local zone = { entity = entity, area = area.default(1024) }
+  local zone = { entity = entity, area = area.default(1024), number = 1 }
   _G.defines = { gui_type = { entity = 1 }, relative_gui_type = { roboport_gui = 1 }, relative_gui_position = { right = 1 } }
-  _G.storage = {}
+  _G.storage = { channelLimit = 30 }
   _G.rendering = { draw_rectangle = function(spec)
     local object = { valid = true, color = spec.color, left_top = spec.left_top, right_bottom = spec.right_bottom }
     function object.destroy() object.valid = false end
@@ -54,7 +31,12 @@ local function world()
       z.area = shape
       return nil, 2
     end,
+    number = function() return zone.number end,
+    outside = function() return 2 end,
+    check_number = function(_, number) return number == 5 and "taken" or nil end,
+    renumber = function(z, number) z.number = number end,
   }
+  package.loaded["scripts.badges"] = { refresh_all = function() end }
   package.loaded["scripts.area_gui"] = nil
   local gui = require("scripts.area_gui")
   gui.on_opened({ player_index = 1, entity = entity })
@@ -76,7 +58,7 @@ return {
     A.truthy(frame.lw_apply.enabled, "platná oblast jde použít")
     gui.on_click({ player_index = 1, element = frame.lw_apply })
     A.eq(zone.area.width .. "×" .. zone.area.height, "5×20", "uložená oblast")
-    A.eq(frame.lw_status.caption[1], "logistic-wifi.area-orphans", "upozornění na bedny")
+    A.eq(frame.lw_outside.caption[1], "logistic-wifi.area-orphans", "upozornění na bedny")
     local last = outlines[#outlines]
     A.eq(last.right_bottom[1] - last.left_top[1], 5, "šířka obrysu")
     gui.on_closed({ player_index = 1, entity = zone.entity })
@@ -92,5 +74,18 @@ return {
       gui.on_confirmed({ player_index = 1, element = frame.lw_fields.lw_width })
       A.eq(zone.area.width, 32, "oblast beze změny")
     end
+  end },
+  { "obsazené číslo nejde použít, volné ano, doplňování se přepne hned", function()
+    local gui, player, zone = world()
+    local frame = player.gui.relative.lw_area_frame
+    write(gui, player, "number", "5")
+    A.eq(frame.lw_apply.enabled, false, "tlačítko pro obsazené číslo")
+    gui.on_confirmed({ player_index = 1, element = frame.lw_fields.lw_number })
+    A.eq(zone.number, 1, "číslo beze změny")
+    write(gui, player, "number", "7")
+    gui.on_confirmed({ player_index = 1, element = frame.lw_fields.lw_number })
+    A.eq(zone.number, 7, "nové číslo")
+    gui.on_checked({ player_index = 1, element = { name = "lw_refill", state = true } })
+    A.eq(zone.refill, true, "doplňování z pole")
   end },
 }

@@ -104,3 +104,4 @@ data:extend{
     channelChanger,
     channelChangerShortcut
 }
+require("prototypes.tips")

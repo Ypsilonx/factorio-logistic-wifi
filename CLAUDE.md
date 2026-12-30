@@ -8,13 +8,16 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 
 - Propojit do hry: `bash tools/link-mod.sh`
 - Sestavit zip: `bash tools/package.sh`
-- Automatické testy zatím nejsou (šablony ve skillu `factorio-mod`).
+- Ověřit po změně: `bash tools/run-unit.sh` a `bash tools/run-tests.sh vanilla` (před milníkem i `space-age`)
 
 ## Mapa projektu
 
 - `logistic-wifi/control.lua` – převzatá runtime logika: přepínání kanálů, synchronizace bonusů, události
 - `logistic-wifi/control/` – `channels` (jména forces), `guis` (okna), `badges` (čísla kanálů nad entitami)
 - `logistic-wifi/data.lua`, `settings.lua` – výzkum, nástroj na přepínání, nastavení
+- `logistic-wifi/prototypes/` – nové prototypy (zatím tipy ve hře); nová runtime logika patří do `logistic-wifi/scripts/`
+- `tests/unit/`, `tests/logistic-wifi-tests/` – jednotkové a headless integrační testy; log prefix `LW`
+- `docs/development.md` – příkazy, laditelné hodnoty, kontrola před vydáním; `docs/mod-portal.md` – text na portál
 - `docs/workflow.md` – cílové chování z pohledu hráče; při změně chování ho aktualizovat
 
 ## Rozhodnutí a pravidla tohoto projektu
@@ -23,7 +26,7 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
   závislé uložené hry. Roboty řídí engine, žádná logika nad roboty v každém ticku.
 - Prototypy a nastavení si drží původní jména (`logistic-channel*`, `logiNetChannel*`), aby fungovalo převzetí savů
   z `LogiNetChannels` a `loginetchannels-21` (`migrates_from` + `on_init`).
-- `logistic-wifi` je pracovní interní jméno; po publikaci už změnit nejde.
+- Interní jméno `logistic-wifi` (2026-12-30 na portálu volné) po publikaci změnit nejde. Vydává se jako nový mod.
 - Zachovat MIT licenci a uvedení autorů ceresward a enragedbaldrick.
 - Převzatý kód má anglické komentáře; nový a přepisovaný kód komentovat česky.
 

@@ -1,0 +1,8 @@
+-- Headless integrační testy modu logistic-wifi (spouští tools/run-tests.sh).
+local runner = require("runner")
+
+runner.register(require("cases.channels"))
+
+script.on_init(runner.on_init)
+script.on_load(runner.on_load)
+script.on_event(defines.events.on_tick, runner.on_tick)

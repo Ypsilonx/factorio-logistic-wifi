@@ -8,6 +8,8 @@ roboporty, bedny a roboty.
 - `bash tools/link-mod.sh` – propojí rozpracovaný mod do složky modů hry (pro ruční hraní)
 - `bash tools/package.sh` – sestaví zip do `dist/`
 
+Víc v `docs/development.md`, cílové chování v `docs/workflow.md`.
+
 ## Původ a licence
 
 Licence MIT (`LICENSE`). Vychází z modu [Logistic Network Channels](https://mods.factorio.com/mod/LogiNetChannels)

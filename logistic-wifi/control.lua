@@ -582,3 +582,19 @@ script.on_event(defines.events.on_tick,
         end
     end
 )
+
+-----------------------------------------------------------
+--  [REMOTE]                                             --
+-----------------------------------------------------------
+
+--- Rozhraní pro jiné mody a integrační testy.
+remote.add_interface("logistic-wifi", {
+    --- Zařadí entitu do sítě s daným číslem (0 = hlavní pole).
+    --- @param entity LuaEntity
+    --- @param channel integer
+    set_channel = function(entity, channel) set_channel(entity, channel) end,
+    --- Vrátí číslo sítě, které entita patří.
+    --- @param entity LuaEntity
+    --- @return integer
+    get_channel = function(entity) return get_channel(entity) end,
+})

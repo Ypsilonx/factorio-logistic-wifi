@@ -13,6 +13,8 @@ a zpět a zapne nebo vypne stavění a bourání jen v té zóně.
 ## Co hráč dostane
 
 - **Wi-Fi vysílač** – budova odvozená od roboportu s menším dosahem. Roboti zóny se v něm nabíjejí a parkují.
+- **Nastavitelná oblast** – hráč zadá šířku × výšku (např. 5 × 20) a posun vůči vysílači. Omezuje ji největší obsah
+  (návrh: 1024 polí, tj. 32 × 32 nebo 10 × 100) a nejdelší strana 100. Stavební oblast je stejná jako logistická.
 - **Roboti jsou společná zásoba** – parkují v běžných roboportech, zóna si je půjčuje podle požadavku a po jeho zrušení
   odletí zpět nebo do jiné zóny. Nastavení „stálí roboti: M“ jich M v zóně nechá natrvalo (výchozí 0).
 - **Zóna** – má jméno a barvu; víc vysílačů může patřit do stejné zóny. Pole jedné zóny se spojí, když se dotýkají.
@@ -40,6 +42,7 @@ Zásobování řídí vanilla: poptávková bedna v zóně umí nastavit požada
 | Roboty řídí engine, mod mění jen počty a přiřazení práce | nízký dopad na UPS; nelze říct „ty leť sem“ |
 | Zboží z pole jde do zóny přes skrytou dvojici beden ve vysílači (poptávka pole → nabídka zóny) | bedna smí být jen v jedné síti, `linked-container` a `proxy-container` logistiku neumí; cena: zajížďka přes vysílač |
 | Roboti zóny se v roboportech hlavního pole nenabíjejí | nabíjí jen buňka vlastní sítě; řeší to nabíječka zóny |
+| Obdélník se skládá z neviditelných čtvercových dílků (roboport bez slotů, nabíjení a spotřeby) o straně = kratší strana obdélníku | engine umí jen čtvercovou oblast danou prototypem; dílky se smí překrývat, takže pokryjí každý rozměr |
 | Postavená budova se vrátí force hráče | jinak by nepatřila hráči; při bourání se force dočasně změní |
 | Signály se čtou jednou za ~60 ticků, vysílače rozložené v čase | UPS |
 
@@ -51,6 +54,8 @@ Zásobování řídí vanilla: poptávková bedna v zóně umí nastavit požada
 - Roboti vypuštění z roboportu s force zóny do ní sami doletí (60 polí), pracují tam a po stažení odletí zpět (10/10).
 - Zásobování: nabízející bedna pole → vysílač → poptávková bedna zóny doručilo všech 300 kusů.
 - Nabíječka s nulovým vlastním dosahem se připojí jen k zóně a nabíjí až 4 roboty najednou.
+- Oblast 20 × 5 ze čtyř dílků je jedna síť: bednu a ducha uvnitř obslouží, těsně za hranou ne. Zmenšení za běhu funguje,
+  roboti zůstanou.
 - Vysílač bez proudu ztratí síť (`logistic_network` je nil) – počítat s tím všude.
 - Duch hráče přepsaný na force zóny se postaví a budovu lze vrátit hráči.
 - Bourat jde jen po změně force entity; `order_deconstruction` cizí force vrátí false.
@@ -69,6 +74,8 @@ Osobní logistika v zónách, vesmírné platformy, příkazy jednotlivým robot
 
 ## Rizika
 
+- Po zmenšení oblasti zůstanou bedny za hranou bez sítě – okno na to musí upozornit.
+- Dílky musí zmizet s vysílačem a nesmí jít vybrat, vytěžit ani dostat do blueprintu.
 - Vysílač nesmí objednávat donekonečna: požadavek = chybějící množství mínus zboží ve vysílači a na cestě.
 - Zbytky ve vysílači po zrušení požadavku se musí vrátit do pole.
 - Napůl hotová práce při přepnutí priority: přesouvat jen duchy a bourání, na kterých ještě nikdo nepracuje.

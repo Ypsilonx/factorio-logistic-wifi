@@ -7,6 +7,7 @@ co z toho už existuje, říká `STATUS.md`.
 
 1. Běžné roboporty tvoří jedno velké **pole**. V něm jsou společní roboti a společný sklad.
 2. **Wi-Fi** vznikne postavením vysílače uvnitř pole. Wi-Fi může být víc a mohou se překrývat.
+   Tvar oblasti si hráč nastaví, třeba 5 × 20 podél výrobní linky; omezený je jen celkový obsah.
 3. Bedna i robot patří vždy **právě jedné síti**: poli, nebo jedné Wi-Fi. **Nerozhoduje, kde bedna stojí, ale které
    síti patří.** Nová bedna patří poli, do Wi-Fi ji přepne hráč.
 4. **Co má být pro všechny, nech v poli. Do Wi-Fi přepni jen to, co má být pouze pro ni.**

@@ -5,7 +5,7 @@ data:extend({
         setting_type = "runtime-global",
 		name = "logiNetChannelLimit",
         type = "int-setting",
-        default_value = 8,
+        default_value = 30,
 		minimum_value = 1,
 		maximum_value = 50
 	},

@@ -11,6 +11,7 @@ local util = require("control.util")
 local guis = require("control.guis")
 local channels = require("control.channels")
 local badges = require("control.badges")
+local zones = require("scripts.zones")
 
 -- Forward declarations for local functions that require them (TODO: reorganize code to avoid this)
 local update_changer_gui
@@ -364,6 +365,7 @@ script.on_init(
         end
         syncChannelLimit()
         syncChannelTechEnabled()
+        zones.init_storage()
     end
 )
 
@@ -373,6 +375,7 @@ script.on_configuration_changed(
         
         syncChannelLimit()
         syncChannelTechEnabled()
+        zones.init_storage()
         
         -- Sync channel tech during mod upgrade:
         --   When loading a map that was using a pre-tech version of the mod, auto-research the
@@ -584,6 +587,21 @@ script.on_event(defines.events.on_tick,
 )
 
 -----------------------------------------------------------
+--  [WI-FI ZÓNY]                                         --
+-----------------------------------------------------------
+
+zones.setup({ set_channel = set_channel })
+
+local transmitter_filter = {{ filter = "name", name = zones.TRANSMITTER }}
+for _, event_name in pairs({ "on_built_entity", "on_robot_built_entity", "on_space_platform_built_entity",
+    "script_raised_built", "script_raised_revive" }) do
+    script.on_event(defines.events[event_name], function(event) zones.on_built(event.entity) end, transmitter_filter)
+end
+script.on_event(defines.events.on_entity_cloned, function(event) zones.on_built(event.destination) end, transmitter_filter)
+script.on_event(defines.events.on_object_destroyed, function(event) zones.on_destroyed(event.useful_id) end)
+script.on_event(defines.events.on_post_entity_died, function(event) zones.on_ghost_after_death(event.ghost) end)
+
+-----------------------------------------------------------
 --  [REMOTE]                                             --
 -----------------------------------------------------------
 
@@ -597,4 +615,8 @@ remote.add_interface("logistic-wifi", {
     --- @param entity LuaEntity
     --- @return integer
     get_channel = function(entity) return get_channel(entity) end,
+    --- Je entita s tímto číslem evidovaný vysílač?
+    --- @param unit_number integer
+    --- @return boolean
+    is_zone = function(unit_number) return storage.zones[unit_number] ~= nil end,
 })

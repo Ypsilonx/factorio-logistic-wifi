@@ -14,6 +14,7 @@ local badges = require("control.badges")
 local zones = require("scripts.zones")
 local area = require("scripts.area")
 local area_gui = require("scripts.area_gui")
+local commands = require("scripts.commands")
 
 -- Forward declarations for local functions that require them (TODO: reorganize code to avoid this)
 local update_changer_gui
@@ -619,6 +620,7 @@ end)
 script.on_event(defines.events.on_gui_text_changed, area_gui.on_text_changed)
 script.on_event(defines.events.on_gui_click, area_gui.on_click)
 script.on_event(defines.events.on_selected_entity_changed, area_gui.on_selected)
+script.on_nth_tick(commands.STEP, function(event) commands.on_step(event.tick) end)
 
 -----------------------------------------------------------
 --  [REMOTE]                                             --
@@ -648,4 +650,8 @@ remote.add_interface("logistic-wifi", {
     --- @param entity LuaEntity
     --- @return WifiArea
     get_area = function(entity) return zones.get(entity).area end,
+    --- Vrátí roboty půjčené vysílačem podle druhu (klíč „jméno/kvalita“).
+    --- @param entity LuaEntity
+    --- @return table
+    get_borrowed = function(entity) return zones.get(entity).borrowed end,
 })

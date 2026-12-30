@@ -16,7 +16,7 @@ a zpět a zapne nebo vypne stavění a bourání jen v té zóně.
 - **Nastavitelná oblast** – hráč zadá šířku × výšku (např. 5 × 20) a posun vůči vysílači. Omezuje ji největší obsah
   (návrh: 1024 polí, tj. 32 × 32 nebo 10 × 100) a nejdelší strana 100. Stavební oblast je stejná jako logistická.
 - **Roboti jsou společná zásoba** – parkují v běžných roboportech, zóna si je půjčuje podle požadavku a po jeho zrušení
-  odletí zpět nebo do jiné zóny. Nastavení „stálí roboti: M“ jich M v zóně nechá natrvalo (výchozí 0).
+  odletí zpět nebo do jiné zóny. Roboti vložení do vysílače ručně jsou stálí a zůstanou v zóně natrvalo.
 - **Zóna** – má jméno a barvu; víc vysílačů může patřit do stejné zóny. Pole jedné zóny se spojí, když se dotýkají.
 - **Bedny** – nová bedna patří hlavnímu poli a nabízející bedny pole zásobují všechny zóny. Nástrojem na přepínání lze
   poptávkovou i nabízející bednu zařadit do zóny, pak ji obsluhují jen její roboti.

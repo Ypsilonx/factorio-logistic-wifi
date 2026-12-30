@@ -17,13 +17,15 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   síť, po odstranění se záznam uklidí, duch po zničení patří hráči. Vzhled ověřen snímkem ze hry ve dne i v noci.
 - Task 2 plánu: nastavitelná oblast vysílače (šířka × výška, posun, největší obsah v nastavení mapy), panel vedle okna
   vysílače a obrys oblasti. Panel je ověřený jen testem s napodobeným GUI, vzhled ve hře zatím nikdo neviděl.
+- Task 3 plánu: půjčování robotů podle signálu (`scripts/robots.lua`, `scripts/commands.lua`), testy ve vanille i Space Age.
+  Ručně vložení roboti jsou stálí. Ve hře zatím nevyzkoušel uživatel; priorita mezi zónami při nedostatku robotů chybí.
 - Nový vzhled vysílače: kulatý, šikmá anténa, otevírací poklop (`door_animation_up`) a pulzující světlo (`base_animation`),
   ověřeno snímky ze hry. Hráč hlásil menší rámeček uprostřed vysílače; bez jeho dalších modů se nepodařilo zopakovat.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Task 3 z `docs/plans/2026-12-30-wifi-v0.1.md`: půjčování robotů podle signálu.
+1. Task 4 z `docs/plans/2026-12-30-wifi-v0.1.md`: zásobování z pole přes vysílač a Wi-Fi nabíječka.
 2. Ruční vyzkoušení převzatých oken a nástroje ve hře (headless ověřit nejde).
 
 ## Otevřené otázky / slepé uličky

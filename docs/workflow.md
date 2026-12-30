@@ -43,7 +43,7 @@ Bedna přepnutá do Wi-Fi má značku v barvě své sítě.
 
 - Parkují v roboportech pole. Wi-Fi si řekne o počet (např. `stavební robot = 50`), volní roboti přiletí a začnou
   pracovat. Po zrušení požadavku dokončí práci a odletí zpět nebo do jiné Wi-Fi.
-- Volitelně má vysílač **stálé roboty**, kteří v něm zůstanou natrvalo.
+- Roboti, které hráč vloží do vysílače ručně, jsou **stálí** a nevracejí se. Do požadovaného počtu se počítají.
 - Když roboti nestačí, dostane je dřív Wi-Fi s vyšší prioritou.
 - Nabíjejí se ve vysílači a ve Wi-Fi nabíječkách, ne v roboportech pole.
 - Signály „Stavět“ a „Bourat“ s prioritou určí, která Wi-Fi staví a bourá.

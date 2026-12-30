@@ -3,7 +3,7 @@
 package.path = "logistic-wifi/?.lua;tests/unit/?.lua;" .. package.path
 
 --- Seznam testovacích sad; každá vrací pole { "název", funkce }.
-local SUITES = { "test_locale", "test_area", "test_area_gui" }
+local SUITES = { "test_locale", "test_area", "test_area_gui", "test_robots" }
 
 local pass, fail = 0, 0
 for _, suite in ipairs(SUITES) do

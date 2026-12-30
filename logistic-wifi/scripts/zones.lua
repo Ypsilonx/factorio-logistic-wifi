@@ -2,6 +2,7 @@
 --- Číslo sítě se neukládá, je vždy dané stranou (force) vysílače.
 local channels = require("control.channels")
 local area = require("scripts.area")
+local robots = require("scripts.robots")
 
 local M = {}
 
@@ -12,6 +13,10 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field entity LuaEntity vysílač
 --- @field area WifiArea
 --- @field cells LuaEntity[] neviditelné dílky oblasti
+--- @field borrowed table<string, { name: string, quality: string, count: integer }> půjčení roboti podle druhu
+--- @field incoming LuaEntity[] půjčení roboti, kteří do zóny teprve letí
+--- @field force_name string strana vysílače; po jeho zániku se podle ní dohledají letící roboti
+--- @field surface LuaSurface
 
 --- Přepnutí entity do sítě; dodá control.lua, kde je převzatá logika sítí.
 --- @type fun(entity: LuaEntity, channel: integer)
@@ -83,6 +88,22 @@ function M.set_area(zone, wanted)
   return nil, orphans
 end
 
+--- Doplní údaje, které zóně chybějí (nový vysílač nebo uložená hra ze starší verze).
+local function complete(zone)
+  zone.borrowed = zone.borrowed or {}
+  zone.incoming = zone.incoming or {}
+  zone.force_name = zone.entity.force.name
+  zone.surface = zone.entity.surface
+end
+
+--- Přeřadí letící roboty zóny, pokud její síť na tomto povrchu nepoužívá jiný vysílač.
+local function release_flying(zone, to)
+  for _, other in pairs(storage.zones) do
+    if other ~= zone and other.force_name == zone.force_name and other.surface == zone.surface then return end
+  end
+  robots.reassign_flying(zone.surface, zone.force_name, to)
+end
+
 --- Doplní tabulky ve storage (on_init, on_configuration_changed), uklidí neplatné záznamy a dostaví chybějící dílky.
 function M.init_storage()
   storage.zones = storage.zones or {}
@@ -92,6 +113,7 @@ function M.init_storage()
       storage.zones[unit_number] = nil
     else
       zone.area = zone.area or area.default(M.max_area())
+      complete(zone)
       rebuild_cells(zone)
     end
   end
@@ -136,8 +158,11 @@ function M.on_built(entity, wanted)
     entity = entity, cells = {},
     area = wanted and area.normalize(wanted, M.max_area()) or area.default(M.max_area()),
   }
+  complete(zone)
   storage.zones[entity.unit_number] = zone
   script.register_on_object_destroyed(entity)
+  -- Vysílač by jinak posílal obsah své sítě na stejný drát, ze kterého čte požadavky.
+  entity.get_or_create_control_behavior().read_items_mode = defines.control_behavior.roboport.read_items_mode.none
   rebuild_cells(zone)
 end
 
@@ -160,6 +185,11 @@ function M.on_channel_changed(entity)
   for _, cell in pairs(zone and zone.cells or {}) do
     if cell.valid then cell.force = entity.force end
   end
+  if zone and zone.force_name ~= entity.force.name then
+    release_flying(zone, entity.force.name)
+    zone.force_name = entity.force.name
+    if not select(2, channels.parse_force_name(zone.force_name)) then zone.borrowed, zone.incoming = {}, {} end
+  end
 end
 
 --- Uklidí záznam a dílky zaniklého vysílače (těžba, zničení i odstranění skriptem).
@@ -168,6 +198,7 @@ function M.on_destroyed(unit_number)
   local zone = storage.zones[unit_number]
   if not zone then return end
   destroy_cells(zone.cells)
+  release_flying(zone, (channels.parse_force_name(zone.force_name)))
   storage.zones[unit_number] = nil
 end
 

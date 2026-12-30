@@ -26,6 +26,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Největší obsah oblasti | `logistic-wifi/settings.lua`, `logistic-wifi-max-area` |
 | Barvy obrysu oblasti | `logistic-wifi/scripts/area_gui.lua`, `COLOR_OK`, `COLOR_BAD` |
 | Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
+| Kolik robotů se přesune za sekundu, jak často se čte signál | `logistic-wifi/scripts/robots.lua`, `MAX_PER_STEP`; `commands.lua`, `STEP`, `SLOTS` |
 | Rychlost pulzování světla | `logistic-wifi/prototypes/transmitter.lua`, `PULSE_SECONDS` |
 | Síla pulzu a zpoždění oblouků (pak nový render, asi 3,5 min) | `blender/build_sprites.py`, `PULSE_LOW`, `IDLE_GLOW`, `PULSE_LAG` |
 | Poloha poklopu, náklon a délka antény | `blender/lw_model.py`, `HATCH`, `TILT_DEG`, `MAST_LENGTH` |

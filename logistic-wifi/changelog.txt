@@ -6,6 +6,7 @@ Date: 2026-12-30
   Features:
     - Added the Wi-Fi transmitter, a small roboport that creates its own network inside the roboport field.
     - The area of a transmitter can be any rectangle, for example 5 x 20. Only its total size is limited (map setting).
+    - A transmitter borrows robots from the surrounding roboport network by circuit signal: send the robot item with the wanted count.
     - Added Tips and tricks entries.
     - Added the "logistic-wifi" remote interface.
   Changes:

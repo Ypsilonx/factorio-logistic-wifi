@@ -51,6 +51,21 @@ Oblast se nastavuje v okně vysílače, nebo ji řídí obvodová síť čtyřmi
 - Když signály zadají neplatnou oblast (moc velkou nebo malou), platí dál ta předchozí a okno vysílače to ohlásí.
 - Blueprint si pamatuje ruční nastavení, ne hodnoty ze signálů.
 
+## Stavění a bourání podle priority
+
+Signály **„Wi-Fi: stavět“** a **„Wi-Fi: bourat“** s kladnou hodnotou řeknou vysílači, aby si ve své oblasti převzal duchy, nebo
+věci označené k bourání. Hodnota je priorita.
+
+- V překryvu pracuje Wi-Fi s vyšší prioritou, i když zrovna nemá roboty. Při shodě ta, která si práci vzala první.
+- Převzatou práci pole nedělá. Na čem už robot pole pracuje, to dokončí. Bez signálu nebo bez proudu se práce vrátí poli.
+- Materiál na duchy objedná vysílač z pole vždy, i když je „Doplňovat z pole“ vypnuté. Wi-Fi na to stačí stavební roboti.
+- Zbourané věci skončí ve skladové bedně té Wi-Fi. Když žádnou nemá, vysílač je pošle do pole; po tu dobu do pole odcházejí
+  i věci z jejích aktivně nabízejících beden.
+- Hotová budova patří hráči. Roboporty, vysílače a nabíječky bourá vždy pole.
+- Plánovač bourání funguje i na bedny s číslem a na převzatou práci. Po zrušení bourání se bedně vrátí její číslo.
+- Bourání převzaté Wi-Fi nemá na budově červený křížek, označení je vidět jen po najetí myší.
+- Opravy poškozených budov a vylepšování (upgrade) dělá dál jen pole.
+
 ## Wi-Fi na mapě
 
 Mapa ukazuje oblast každé Wi-Fi v její barvě s číslem a jménem. Zapíná a vypíná se tlačítkem **Wi-Fi na mapě** v liště
@@ -86,7 +101,6 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 - Roboti, které hráč vloží do vysílače ručně, jsou **stálí** a nevracejí se. Do požadovaného počtu se počítají.
 - Když roboti nestačí, dostane je dřív Wi-Fi s vyšší prioritou.
 - Nabíjejí se ve vysílači a ve Wi-Fi nabíječkách, ne v roboportech pole.
-- Signály „Stavět“ a „Bourat“ s prioritou určí, která Wi-Fi staví a bourá.
 
 ## Příklad: výroba ozubených kol
 
@@ -99,8 +113,8 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 ## Příklad: oprava zdi při poplachu
 
 1. „Zeď“ má normálně 0 robotů.
-2. Poplach pošle na vysílač `stavební robot = 50` a `Stavět = 10`.
-3. Roboti přiletí, opraví zeď a po skončení poplachu odletí zpět do pole.
+2. Poplach pošle na vysílač `stavební robot = 50` a `Wi-Fi: stavět = 10`.
+3. Roboti přiletí, postaví zničené části zdi a po skončení poplachu odletí zpět do pole.
 
 ## K dořešení jednotlivě
 

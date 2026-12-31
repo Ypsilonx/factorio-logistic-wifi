@@ -1,7 +1,9 @@
 --- Zásobování zóny z hlavního pole. Bedna smí být jen v jedné síti, proto má vysílač tři skryté bedny:
 --- intake (poptávková, pole) → skript → outlet (nabízející, zóna) a přebytky přes back (aktivně nabízející, pole).
+--- Čtvrtá, salvage (skladová, zóna), stojí jen při stavění a bourání: roboti do ní odkládají zbourané věci.
 local channels = require("control.channels")
 local hidden = require("scripts.hidden")
+local jobs = require("scripts.jobs")
 
 local M = {}
 
@@ -128,10 +130,41 @@ function M.ensure(zone)
     end
     store.force = force
   end
+  if zone.stores.salvage then zone.stores.salvage.force = entity.force end
+end
+
+--- Nesou stavební roboti zóny ještě něco, co bude potřeba odložit?
+local function has_cargo(network)
+  for _, robot in pairs(network.construction_robots) do
+    if not robot.get_inventory(defines.inventory.robot_cargo).is_empty() then return true end
+  end
+  return false
+end
+
+--- Postaví nebo odstraní bednu na zbourané věci a její obsah předá do outlet, odkud jde přebytek do pole.
+--- Bez skladu by robot s nákladem zůstal viset. Má-li Wi-Fi vlastní skladovou bednu, nechá se práce na ní.
+--- @param zone WifiZone
+--- @param network LuaLogisticNetwork síť zóny
+local function update_salvage(zone, network)
+  local stores = zone.stores
+  if stores.salvage then
+    move(stores.salvage, stores.outlet)
+    local empty = stores.salvage.get_inventory(defines.inventory.chest).is_empty()
+    if empty and not zone.priorities and not has_cargo(network) then
+      stores.salvage.destroy()
+      stores.salvage = nil
+    end
+  elseif zone.priorities and #network.storage_points == 0 then
+    stores.salvage = zone.entity.surface.create_entity({
+      name = hidden.STORE_PREFIX .. "salvage", position = zone.entity.position, force = zone.entity.force,
+    })
+    stores.salvage.destructible = false
+  end
 end
 
 --- Jeden krok zásobování: převezme dovezené, vrátí přebytek a upraví objednávku.
---- Uzavřená Wi-Fi (bez zone.refill) nic neobjednává a vrátí i to, co ještě přiletí.
+--- Uzavřená Wi-Fi (bez zone.refill) bednám nic neobjednává a vrátí i to, co ještě přiletí. Materiál na převzaté duchy
+--- se objednává vždy, jinak by je nikdo nepostavil.
 --- Objednávka = chybí − volné v zóně. Zboží na cestě do vysílače odečítá engine sám, proto se nic neobjedná dvakrát.
 --- @param zone WifiZone
 function M.update(zone)
@@ -143,8 +176,10 @@ function M.update(zone)
     return
   end
   move(stores.intake, stores.outlet)
+  update_salvage(zone, network)
 
   local missing = zone.refill and shortages(network) or {}
+  jobs.materials(zone, function(name, quality, count) add(missing, name, quality, count) end)
   local surplus = available({ stores.outlet.get_logistic_point(defines.logistic_member_index.logistic_container) })
   for key, entry in pairs(surplus) do entry.count = entry.count - (missing[key] and missing[key].count or 0) end
   move(stores.outlet, stores.back, surplus)

@@ -85,6 +85,14 @@ function M.rectangle(area, position)
   return { left = left, top = top, right = left + area.width, bottom = top + area.height }
 end
 
+--- Leží bod uvnitř obdélníku?
+--- @param rect { left: number, top: number, right: number, bottom: number }
+--- @param position { x: number, y: number }
+--- @return boolean
+function M.contains(rect, position)
+  return position.x > rect.left and position.x < rect.right and position.y > rect.top and position.y < rect.bottom
+end
+
 --- Otočení a převrácení blueprintu: { a, b, c, d } znamená x' = a·x + b·y, y' = c·x + d·y.
 local TURNS = {
   { 1, 0, 0, 1 }, { 0, -1, 1, 0 }, { -1, 0, 0, -1 }, { 0, 1, -1, 0 },

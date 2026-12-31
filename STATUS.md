@@ -21,8 +21,9 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   Ručně vložení roboti jsou stálí. Ve hře zatím nevyzkoušel uživatel; priorita mezi zónami při nedostatku robotů chybí.
 - Malý rámeček uprostřed vysílače: hra zvýrazňuje i skryté entity s nulovým výběrem. Skryté entity proto mají stejný výběr
   jako vysílač a nejnižší prioritu (`scripts/hidden.lua`). Čeká na potvrzení od uživatele ve hře.
-- Task 4 plánu: zásobování z pole přes tři skryté bedny ve vysílači (`scripts/supply.lua`) a Wi-Fi nabíječka. Materiál na duchy
-  zatím neobjednává, přijde s taskem 5.
+- Task 4 plánu: zásobování z pole přes tři skryté bedny ve vysílači (`scripts/supply.lua`) a Wi-Fi nabíječka.
+- Task 5 plánu: stavění a bourání podle priority ze signálů (`scripts/jobs.lua`), materiál na duchy z pole, zbourané věci do pole,
+  plánovač hráče i na bedny s číslem (`scripts/planner.lua`). Ověřeno testy (vanilla i Space Age) a myší ve hře; uživatel zatím nezkoušel.
 - Čísla Wi-Fi: pole 0, vysílače od 1; číslo v rámečku budovy (`scripts/badges.lua`), ovladač s kalkulačkou
   (`scripts/number_tool.lua`), změna čísla v okně vysílače i s jeho bednami. Wi-Fi je ve výchozím stavu uzavřená, doplňování
   z pole se zapíná ve vysílači. Převzatá okna s posuvníkem odstraněna. Ověřeno testy i klikáním ve hře.
@@ -43,14 +44,17 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 
 ## Další krok
 
-1. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
+1. Task 6 z `docs/plans/2026-12-30-wifi-v0.1.md`: okno vysílače a přenos nastavení.
 2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
    Tip o mapě už ve hře je, do návodu ho ještě doplnit.
 
 ## Otevřené otázky / slepé uličky
 
 - Před vydáním: snímky a GIF pro mod portál se sbírají v `docs/portal/`; doplnit další po taskech 3–6 a vyrobit vlastní `graphics/tech.png`.
-- Bourání cizí sítě plánovačem hráče není ověřené (task 5).
+- Opravy a vylepšování (upgrade) dělá jen pole; na bedny s číslem plánovač vylepšení nejspíš nedosáhne (doladit v tasku 6).
+- Bourání převzaté Wi-Fi nemá červený křížek (hra ho kreslí jen force hráče); rozhodnuto dokreslit v tasku 6.
+- Neověřené: Ctrl+Z po položení duchů, které už převzala Wi-Fi, a Ctrl+X na budovách s číslem.
+- `cancel_deconstruct_area` s hráčem jiné force shodí hru; testy bez hráče to nezachytí, akce hráče zkoušet přes `tools/ui-check`.
 - Při stavbě vysílače se neukazuje výsledná oblast (jen po najetí myší nebo otevření), doladit v tasku 6.
 - Vysílač bez proudu ztratí nabíjení, ale dílky oblasti síť drží dál.
 - Žluté čáry z vysílače do roboportů pole znamenají, že vysílač je v síti 0 (hlavní pole). Příčina opravena: převzatý

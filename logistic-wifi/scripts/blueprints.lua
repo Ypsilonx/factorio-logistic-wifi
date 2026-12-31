@@ -181,8 +181,13 @@ function M.on_died(event)
   local ghost = event.ghost
   if not ghost then return end
   local base_name, number = channels.parse_force_name(ghost.force.name)
-  if not number or not game.forces[base_name] then return end
+  if not game.forces[base_name] then return end
+  -- Budova označená k bourání mohla mít dočasně jinou force, platí její původní číslo.
+  local home = storage.homes and storage.homes[event.unit_number]
+  if home then number = home.number end
+  if not number then return end
   ghost.force = base_name
+  if number == 0 then return end
   local zone = storage.zones[event.unit_number]
   if is_transmitter(ghost) then zones.reserve(base_name, number, ghost) end
   set_ghost_tag(ghost, {

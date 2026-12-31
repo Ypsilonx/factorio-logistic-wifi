@@ -60,13 +60,16 @@ Zásobování řídí vanilla: poptávková bedna v zóně umí nastavit požada
 - Vysílač bez proudu ztratí síť (`logistic_network` je nil) – počítat s tím všude; dílky oblasti ji drží dál.
 - Duch hráče přepsaný na force zóny se postaví a budovu lze vrátit hráči.
 - Bourat jde jen po změně force entity; `order_deconstruction` cizí force vrátí false.
+- Změna force přenese i označení k bourání a dráty sloupů zůstanou. Strom může bourat víc force, přeznačuje se proto příkazem.
+- Plánovač hráče na entity cizí force nedosáhne, výběr se pro ně opakuje skriptem (`scripts/planner.lua`).
+- Bez skladové bedny v síti nemá robot kam odložit zbourané věci, vysílač proto při práci přidá skrytou (`salvage`).
 - `LuaEntity.active` je v 2.1 jen ke čtení → zóna se „vypne“ stažením robotů.
 
 ## Moduly
 
 - `prototypes/` – vysílač, signály, recept a výzkum
 - `scripts/zones.lua` – zóny, jména, barvy, force; `scripts/robots.lua` – přesuny robotů
-- `scripts/jobs.lua` – duchové a bourání; `scripts/commands.lua` – čtení signálů a plánovač
+- `scripts/jobs.lua` – duchové a bourání, `scripts/planner.lua` – plánovač hráče; `scripts/commands.lua` – čtení signálů a plánovač
 - převzaté `control/` se do nich postupně rozpustí
 
 ## Mimo rozsah v0.1

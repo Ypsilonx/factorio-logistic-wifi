@@ -1,4 +1,4 @@
-"""Nakreslí ikony signálů Wi-Fi oblasti a tlačítka „Wi-Fi na mapě“: uv run --no-project --with pillow python tools/signal_icons.py"""
+"""Nakreslí ikony signálů vysílače a tlačítka „Wi-Fi na mapě“: uv run --no-project --with pillow python tools/signal_icons.py"""
 
 from pathlib import Path
 
@@ -14,6 +14,8 @@ OUTLINE = (30, 30, 30, 255)
 AREA = (70, 200, 255, 255)
 AREA_FILL = (70, 200, 255, 70)
 OLD_AREA = (150, 150, 150, 255)
+BUILD = (90, 220, 90, 255)
+DECONSTRUCT = (255, 85, 60, 255)
 
 
 def box(draw, corners, color, fill=None):
@@ -50,6 +52,20 @@ def icon(shift):
     return image
 
 
+def job_icon(color, build):
+    """Ikona práce: oblast se znakem plus (stavět) nebo křížkem (bourat)."""
+    image = Image.new("RGBA", (SIZE * SCALE, SIZE * SCALE))
+    draw = ImageDraw.Draw(image)
+    box(draw, (5, 5, 58, 58), color, color[:3] + (70,))
+    lines = [(32, 16, 32, 48), (16, 32, 48, 32)] if build else [(20, 20, 44, 44), (44, 20, 20, 44)]
+    for line_color, width in ((OUTLINE, 14), (ARROW, 8)):
+        for x1, y1, x2, y2 in lines:
+            draw.line([c * SCALE for c in (x1, y1, x2, y2)], fill=line_color, width=width * SCALE)
+            for x, y in ((x1, y1), (x2, y2)):  # kulaté konce, ať lem obejde celý znak
+                draw.ellipse([c * SCALE for c in (x - width / 2, y - width / 2, x + width / 2, y + width / 2)], fill=line_color)
+    return image
+
+
 def map_icon():
     """Bílá ikona tlačítka: složená mapa a nad ní Wi-Fi znak."""
     image = Image.new("RGBA", (SIZE * SCALE, SIZE * SCALE))
@@ -70,6 +86,8 @@ def map_icon():
 
 
 map_icon().resize((SIZE, SIZE), Image.Resampling.LANCZOS).save(OUTPUT / "shortcut-map.png")
+for name, picture in (("build", job_icon(BUILD, True)), ("deconstruct", job_icon(DECONSTRUCT, False))):
+    picture.resize((SIZE, SIZE), Image.Resampling.LANCZOS).save(OUTPUT / f"signal-{name}.png")
 for name, shift, vertical in (("width", False, False), ("height", False, True),
                               ("shift-x", True, False), ("shift-y", True, True)):
     picture = icon(shift)

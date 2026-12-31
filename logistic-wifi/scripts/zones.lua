@@ -3,6 +3,7 @@
 local channels = require("control.channels")
 local area = require("scripts.area")
 local hidden = require("scripts.hidden")
+local jobs = require("scripts.jobs")
 local robots = require("scripts.robots")
 local supply = require("scripts.supply")
 
@@ -23,7 +24,9 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field incoming LuaEntity[] půjčení roboti, kteří do zóny teprve letí
 --- @field force_name string strana vysílače; po jeho zániku se podle ní dohledají letící roboti
 --- @field surface LuaSurface
---- @field stores table<string, LuaEntity> skryté bedny intake, outlet a back (scripts/supply.lua)
+--- @field stores table<string, LuaEntity> skryté bedny intake, outlet, back a podle potřeby salvage (scripts/supply.lua)
+--- @field priorities table<string, integer>|nil priorita stavění a bourání ze signálů (scripts/jobs.lua)
+--- @field claims table<string, LuaEntity[]>|nil převzatí duchové a bourané budovy podle druhu práce
 --- @field request_signature string|nil naposledy zapsaná objednávka
 --- @field name string|nil jméno od hráče (smí obsahovat rich text), jen popisek; síť určuje číslo
 --- @field map_objects LuaRenderObject[]|nil oblast nakreslená na mapě
@@ -154,8 +157,7 @@ end
 --- @return boolean
 function M.contains(zone, entity)
   if zone.entity.surface ~= entity.surface then return false end
-  local rect, position = area.rectangle(zone.area, zone.entity.position), entity.position
-  return position.x > rect.left and position.x < rect.right and position.y > rect.top and position.y < rect.bottom
+  return area.contains(area.rectangle(zone.area, zone.entity.position), entity.position)
 end
 
 --- Bedny a nabíječky, které patří vysílači.
@@ -301,6 +303,7 @@ function M.init_storage()
   for unit_number, zone in pairs(storage.zones) do
     if not zone.entity.valid then
       on_removed(zone)
+      jobs.release(zone)
       supply.remove(zone)
       destroy_cells(zone.cells)
       storage.zones[unit_number] = nil
@@ -399,6 +402,7 @@ function M.on_channel_changed(entity)
     if cell.valid then cell.force = entity.force end
   end
   if zone and zone.force_name ~= entity.force.name then
+    jobs.release(zone)
     release_flying(zone, entity.force.name)
     zone.force_name = entity.force.name
     supply.ensure(zone)
@@ -413,6 +417,7 @@ function M.on_destroyed(unit_number)
   local zone = storage.zones[unit_number]
   if not zone then return end
   on_removed(zone)
+  jobs.release(zone)
   supply.remove(zone)
   destroy_cells(zone.cells)
   release_flying(zone, (channels.parse_force_name(zone.force_name)))

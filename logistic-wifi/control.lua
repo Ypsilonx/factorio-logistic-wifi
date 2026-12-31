@@ -7,6 +7,8 @@ local number_tool = require("scripts.number_tool")
 local blueprints = require("scripts.blueprints")
 local commands = require("scripts.commands")
 local map_view = require("scripts.map_view")
+local jobs = require("scripts.jobs")
+local planner = require("scripts.planner")
 
 -- Replaying researched technologies on a new force raises a completion event for
 -- each one. Other mods may scan the whole map in every callback. Mirror the
@@ -266,10 +268,16 @@ local built_filter = {
     { filter = "ghost_name", name = zones.TRANSMITTER }, { filter = "ghost_name", name = zones.CHARGER },
     { filter = "ghost_type", type = "logistic-container" }, { filter = "ghost_type", type = "infinity-container" },
 }
-for _, event_name in pairs({ "on_built_entity", "on_robot_built_entity", "on_space_platform_built_entity",
-    "script_raised_built", "script_raised_revive" }) do
+for _, event_name in pairs({ "on_built_entity", "on_space_platform_built_entity", "script_raised_built" }) do
     script.on_event(defines.events[event_name], blueprints.on_built, built_filter)
 end
+-- Bez filtru: z ducha převzatého Wi-Fi může být jakákoli budova a ta se musí vrátit hráči.
+script.on_event({ defines.events.on_robot_built_entity, defines.events.script_raised_revive }, function(event)
+    jobs.on_built(event.entity, event.tags)
+    blueprints.on_built(event)
+end)
+script.on_event(defines.events.on_player_deconstructed_area, planner.on_area)
+script.on_event(defines.events.on_cancelled_deconstruction, planner.on_cancelled)
 script.on_event(defines.events.on_entity_cloned, function(event) zones.on_cloned(event.source, event.destination) end)
 script.on_event(defines.events.on_object_destroyed, function(event) zones.on_destroyed(event.useful_id) end)
 script.on_event(defines.events.on_post_entity_died, blueprints.on_died)
@@ -356,4 +364,20 @@ remote.add_interface("logistic-wifi", {
     --- @param entity LuaEntity
     --- @return table
     get_borrowed = function(entity) return zones.get(entity).borrowed end,
+    --- Označí plochu k bourání včetně budov Wi-Fi, jako plánovač hráče bez filtrů.
+    --- @param surface LuaSurface
+    --- @param area BoundingBox
+    --- @param force_name string strana hráče
+    deconstruct_area = function(surface, area, force_name)
+        surface.deconstruct_area({ area = area, force = force_name })
+        planner.mark(surface, area, force_name)
+    end,
+    --- Zruší bourání v ploše včetně práce převzaté Wi-Fi.
+    --- @param surface LuaSurface
+    --- @param area BoundingBox
+    --- @param force_name string strana hráče
+    cancel_deconstruct_area = function(surface, area, force_name)
+        surface.cancel_deconstruct_area({ area = area, force = force_name })
+        planner.unmark(surface, area, force_name)
+    end,
 })

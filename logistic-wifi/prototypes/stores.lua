@@ -1,10 +1,15 @@
---- Tři neviditelné bedny uvnitř vysílače, přes které jde zboží mezi polem a zónou (scripts/supply.lua):
---- intake objednává z pole, outlet nabízí zóně, back vrací přebytek do pole.
+--- Neviditelné bedny uvnitř vysílače, přes které jde zboží mezi polem a zónou (scripts/supply.lua):
+--- intake objednává z pole, outlet nabízí zóně, back vrací přebytek do pole
+--- a salvage přijímá zbourané věci od robotů zóny.
 local hidden = require("scripts.hidden")
 
 local INVENTORY_SIZE = 200 -- musí pojmout všechny druhy zboží, které si zóna může najednou objednat
 
-for role, source in pairs({ intake = "requester-chest", outlet = "passive-provider-chest", back = "active-provider-chest" }) do
+local SOURCES = {
+  intake = "requester-chest", outlet = "passive-provider-chest", back = "active-provider-chest", salvage = "storage-chest",
+}
+
+for role, source in pairs(SOURCES) do
   local chest = table.deepcopy(data.raw["logistic-container"][source])
   chest.name = hidden.STORE_PREFIX .. role
   chest.localised_name = { "entity-name.logistic-wifi-transmitter" }

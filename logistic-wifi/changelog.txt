@@ -8,6 +8,8 @@ Date: 2026-12-30
     - The area of a transmitter can be any rectangle, for example 5 x 20. Only its total size is limited (map setting).
     - The area can also be set by four circuit signals (width, height, shift right, shift down). A signal overrides the number in the transmitter panel.
     - A transmitter borrows robots from the surrounding roboport network by circuit signal: send the robot item with the wanted count.
+    - Two circuit signals (Wi-Fi: build, Wi-Fi: deconstruct) let a Wi-Fi take over ghosts and deconstruction in its area. The higher value wins where areas overlap.
+    - The deconstruction planner also works on chests, chargers and transmitters with a Wi-Fi number.
     - A Wi-Fi network is closed by default. Turn on "Refill from the main field" to let the transmitter order what its chests are missing.
     - Every transmitter has a number, the main field is always 0. Hovering a transmitter or its chest shows the number.
     - Wi-Fi remote: click chests and enter a number, or click a transmitter first to pick up its number. Right click returns chests to the main field.

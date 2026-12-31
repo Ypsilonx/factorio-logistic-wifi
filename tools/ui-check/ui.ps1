@@ -41,5 +41,31 @@ function Shot($name) {
   $b = New-Object Drawing.Bitmap $r.Rt, $r.B; $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc()
   [void][W]::PrintWindow($h, $dc, 3); $g.ReleaseHdc($dc); $b.Save("$Out/$name.png")
 }
+# Okno Tipy a triky (rozměry platí pro okno hry 1200×900 a měřítko rozhraní 100 %): otevře ho a sjede na konec seznamu
+function Invoke-Pixel($x, $y) { Invoke-Click (($x - 600) / 64) (($y - 450) / 64 + 5) }
+function Open-Tips {
+  Invoke-Pixel 1028 94; Start-Sleep -Milliseconds 700; Set-Mouse -5.5 5; Guard
+  1..12 | ForEach-Object { [W]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes(-1200), 0), $z) }
+  Start-Sleep -Milliseconds 400
+}
+# Vybere tip modu podle pořadí (0 = titulní) z celkového počtu. V nové hře bez rozšíření je před ním 21 tipů základní hry
+# a do okna se vejde 23 řádků; delší seznam je sjetý na konec a počítá se od posledního řádku.
+function Select-Tip([int]$index, [int]$count) {
+  if (21 + $count -le 23) { Invoke-Pixel 250 (220 + 21 * (21 + $index)) } else { Invoke-Pixel 250 (701 - 21 * ($count - 1 - $index)) }
+}
+# Nahrává scénu vybraného tipu: snímky <jméno>-000.png… a skutečná délka v ms do <jméno>.txt
+function Save-Scene([string]$name, [double]$seconds, [int]$fps = 8) {
+  $area = New-Object Drawing.Rectangle 378, 237, 677, 339
+  $frames = New-Object Collections.ArrayList; $watch = [Diagnostics.Stopwatch]::StartNew()
+  while ($watch.Elapsed.TotalSeconds -lt $seconds) {
+    $b = New-Object Drawing.Bitmap $r.Rt, $r.B; $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc()
+    [void][W]::PrintWindow($h, $dc, 3); $g.ReleaseHdc($dc); $g.Dispose()
+    [void]$frames.Add($b.Clone($area, $b.PixelFormat)); $b.Dispose()
+    $wait = $frames.Count * 1000 / $fps - $watch.ElapsedMilliseconds
+    if ($wait -gt 0) { Start-Sleep -Milliseconds $wait }
+  }
+  Set-Content "$Out/$name.txt" $watch.ElapsedMilliseconds
+  for ($i = 0; $i -lt $frames.Count; $i++) { $frames[$i].Save(("$Out/$name-{0:d3}.png" -f $i)) }
+}
 Invoke-Expression $Steps
 [void][W]::SetCursorPos($old.X, $old.Y); "hotovo"

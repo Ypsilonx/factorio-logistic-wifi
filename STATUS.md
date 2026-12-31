@@ -46,6 +46,9 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Task 7 plánu, vše kromě publikace: tipy ve hře a návod česky i anglicky, text na portál, vlastní ikona převzatého výzkumu,
   výkonový test (`docs/development.md`), testy s cizími mody (sklady, Bob, Pyanodon) a revize kódu. Opraveno: výkonové
   špičky, výzkum dřív než suroviny u overhaulů, hláška o limitu při založení hry, vysílače po snížení limitu.
+- Tipů ve hře je osm i s titulním, mají živé ukázky (`logistic-wifi/simulations/`) a kratší texty česky i anglicky. Ověřeno snímky ze hry.
+  Čtyři ukázky jsou i jako GIF v `docs/portal/tip-*.gif` a v `docs/mod-portal.md`; odkazují na větev main na GitHubu, proto před
+  publikací nejdřív push. Ukázka odhalila chybu ovladače: pravé tlačítko vracelo do pole i skryté dílky oblasti. Opraveno, hlídá jednotkový test.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
@@ -56,6 +59,7 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 
 ## Otevřené otázky / slepé uličky
 
+- V ukázkách tipů se výběr tažením uzavře až s dalším pohybem kurzoru a `game.simulation.write` do kalkulačky nepíše (klikat na tlačítka).
 - Snímky a GIF pro mod portál jsou v `docs/portal/`; chybí snímek stavění podle priority a mapy.
 - Výběr plochy plánovačem vylepšení hra modu neohlásí. Mod proto zapíná `send_pre_selection_events` na `upgrade-planner` a značí
   bedny průběžně při tažení; puštění tlačítka se nepozná, v multiplayeru hra tyto události nezaručuje. Ctrl+Z nejspíš nefunguje.

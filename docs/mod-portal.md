@@ -1,5 +1,7 @@
 Split one roboport field into several logistic networks that may overlap. Every roboport, chest and robot belongs to exactly one network, so robots of one network never touch the chests of another.
 
+![Two overlapping networks, each moves only its own items](https://raw.githubusercontent.com/Ypsilonx/factorio-logistic-wifi/main/docs/portal/tip-overview.gif)
+
 ```
 before:  [roboport]--one network--[roboport]     every robot serves everything
 now:     [main field: shared storage and robots]
@@ -17,6 +19,8 @@ Enjoying the mod? You can support its development:
 3. Turn on "Refill from the main field".
 4. Take the Wi-Fi remote, click the transmitter, then click the requester chests it should serve.
 
+![From building a transmitter to a filled chest](https://raw.githubusercontent.com/Ypsilonx/factorio-logistic-wifi/main/docs/portal/tip-start.gif)
+
 More in Tips and tricks in the game and in the [guide](https://github.com/Ypsilonx/factorio-logistic-wifi/blob/main/docs/user-guide.en.md).
 
 ## Features
@@ -33,6 +37,16 @@ More in Tips and tricks in the game and in the [guide](https://github.com/Ypsilo
 - Logistic chests and warehouses of other mods can join a network. Tested with Warehousing, AAI Containers, Wide Chests Logistic, Bob's Logistics and Pyanodon.
 - Robot and inserter research bonuses apply to every network.
 - Switches over saves from Logistic Network Channels and its 2.1 fork. Back up your save first.
+
+## See it in action
+
+Assign chests with the Wi-Fi remote:
+
+![Dragging the remote over chests and entering a number](https://raw.githubusercontent.com/Ypsilonx/factorio-logistic-wifi/main/docs/portal/tip-remote.gif)
+
+Build and deconstruct by circuit signals:
+
+![Robots of a network build a wall and remove it again](https://raw.githubusercontent.com/Ypsilonx/factorio-logistic-wifi/main/docs/portal/tip-jobs.gif)
 
 ## Good to know
 

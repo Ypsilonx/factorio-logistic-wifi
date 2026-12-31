@@ -8,54 +8,25 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 
 ## Hotovo
 
-- Základ z forku `loginetchannels-21` 2.0.3, přejmenovaný, s češtinou.
-- Ověřeno headless v 2.1.28: načtení (vanilla i Space Age), oddělení sítí, synchronizace bonusů, převzetí kanálů
-  a popisků z forku a ze simulovaného `LogiNetChannels` (fork pod původním jménem, ne skutečný save z 2.0).
-- Kostra jako u ostatních modů: jednotkové a integrační testy (vanilla i Space Age prochází), balení, publikace, tipy ve
-  hře, remote rozhraní `logistic-wifi`, dokumentace a text na portál.
-- Task 1 plánu: Wi-Fi vysílač (entita, předmět, recept, výzkum, vlastní grafika z Blenderu). Po postavení dostane volnou
-  síť, po odstranění se záznam uklidí, duch po zničení patří hráči. Vzhled ověřen snímkem ze hry ve dne i v noci.
-- Task 2 plánu: nastavitelná oblast vysílače (šířka × výška, posun, největší obsah v nastavení mapy), panel vedle okna
-  vysílače a obrys oblasti. Ověřeno testy i klikáním ve hře.
-- Task 3 plánu: půjčování robotů podle signálu (`scripts/robots.lua`, `scripts/commands.lua`), testy ve vanille i Space Age.
-  Ručně vložení roboti jsou stálí. Ve hře zatím nevyzkoušel uživatel; priorita mezi zónami při nedostatku robotů chybí.
-- Malý rámeček uprostřed vysílače: hra zvýrazňuje i skryté entity s nulovým výběrem. Skryté entity proto mají stejný výběr
-  jako vysílač a nejnižší prioritu (`scripts/hidden.lua`). Čeká na potvrzení od uživatele ve hře.
-- Task 4 plánu: zásobování z pole přes tři skryté bedny ve vysílači (`scripts/supply.lua`) a Wi-Fi nabíječka.
-- Task 5 plánu: stavění a bourání podle priority ze signálů (`scripts/jobs.lua`), materiál na duchy z pole, zbourané věci do pole,
-  plánovač hráče i na bedny s číslem (`scripts/planner.lua`). Ověřeno testy (vanilla i Space Age) a myší ve hře; uživatel zatím nezkoušel.
-- Roboty přivolá i požadavek v okně vysílače (signál má přednost), panel ukazuje stav a překážku. Ověřeno testy a snímky okna.
-- Čísla Wi-Fi: pole 0, vysílače od 1; číslo v rámečku budovy (`scripts/badges.lua`), ovladač s kalkulačkou
-  (`scripts/number_tool.lua`), změna čísla v okně vysílače i s jeho bednami. Wi-Fi je ve výchozím stavu uzavřená, doplňování
-  z pole se zapíná ve vysílači. Převzatá okna s posuvníkem odstraněna. Ověřeno testy i klikáním ve hře.
-- Blueprinty: čísla, oblast a doplňování cestují v tagu `lw` (`scripts/blueprints.lua`), vložený vysílač dostane nové číslo
-  i se svými bednami. Číslo přežije i zničení a přestavbu. Ověřeno testy i kopírováním myší.
-- Barvy: každá Wi-Fi má barvu podle čísla (`scripts/colors.lua`, deset barev dokola), oblast má průhlednou výplň a její budovy
-  barevný rámeček. Ověřeno snímky ze hry.
-- Nový vzhled vysílače: kulatý, šikmá anténa, otevírací poklop (`door_animation_up`) a pulzující světlo (`base_animation`),
-  ověřeno snímky ze hry.
-- Oblast řízená signály šířka, výška, posun doprava, posun dolů (`prototypes/signals.lua`, čte `scripts/commands.lua`). Signál má
-  přednost před ručním nastavením (`zone.manual`), neplatná kombinace nechá poslední platnou oblast. Panel ukazuje ikonu
-  a hodnotu signálu. Ověřeno testy (vanilla i Space Age) a snímky ze hry.
-- Jméno Wi-Fi (`zone.name`, i s ikonami): zadává se v panelu, ukazuje se u vysílače a v hláškách ovladače, cestuje v blueprintu.
-  Číslo je v panelu zamčené, odemkne ho tužka i s vysvětlením, jak po ruční přestavbě připojit bedny. Ověřeno testy.
-- Wi-Fi na mapě (`scripts/map_view.lua`): barevné oblasti s číslem a jménem, každý hráč je přepíná tlačítkem v liště zkratek.
-  Ověřeno testy a snímky mapy.
-- Task 6 plánu: červený křížek na bourání převzatém Wi-Fi (`scripts/crosses.lua`) a plánovač vylepšení na bednách s číslem
-  (`scripts/planner.lua`, `scripts/upgrades.lua`). Ověřeno testy (vanilla i Space Age) a skutečnou myší ve hře.
-- Task 7 plánu, vše kromě publikace: tipy ve hře a návod česky i anglicky, text na portál, vlastní ikona převzatého výzkumu,
-  výkonový test (`docs/development.md`), testy s cizími mody (sklady, Bob, Pyanodon) a revize kódu. Opraveno: výkonové
-  špičky, výzkum dřív než suroviny u overhaulů, hláška o limitu při založení hry, vysílače po snížení limitu.
-- Tipů ve hře je osm i s titulním, mají živé ukázky (`logistic-wifi/simulations/`) a kratší texty česky i anglicky. Ověřeno snímky ze hry.
-  Čtyři ukázky jsou i jako GIF v `docs/portal/tip-*.gif` a v `docs/mod-portal.md`; odkazují na větev main na GitHubu, proto před
-  publikací nejdřív push. Ukázka odhalila chybu ovladače: pravé tlačítko vracelo do pole i skryté dílky oblasti. Opraveno, hlídá jednotkový test.
-- GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
+- **Verze 0.1.0 vydaná 2026-12-31:** https://mods.factorio.com/mod/logistic-wifi, zdroj https://github.com/Ypsilonx/factorio-logistic-wifi.
+  Popis a štítky mění `tools/publish.sh --details-only`, galerii `tools/portal-images.sh`. GIFy v popisu se načítají z větve main
+  na GitHubu, proto po jejich změně nejdřív push.
+- Obsah verze (celý plán, tasky 1–7) popisuje `logistic-wifi/changelog.txt`, chování `docs/workflow.md`.
+- Před vydáním prošly jednotkové testy i integrační testy (vanilla a Space Age) v 2.1.28; dříve i testy s cizími mody a výkon
+  (`docs/development.md`).
+- Převzetí savů ověřeno z forku `loginetchannels-21` a ze simulovaného `LogiNetChannels` (fork pod původním jménem),
+  ne ze skutečného savu z 2.0.
+
+Uživatel ve hře ještě nezkoušel:
+
+- půjčování robotů podle signálu (priorita mezi zónami při nedostatku robotů chybí),
+- stavění a bourání podle priority,
+- zda zmizel malý rámeček uprostřed vysílače (oprava ve `scripts/hidden.lua`).
 
 ## Další krok
 
-1. Uživatel projde ruční kontrolu v `docs/development.md` a schválí texty.
-2. Publikace na portál (`tools/publish.sh --new`, nejdřív `--dry-run`) jen na výslovný pokyn; jméno modu je pak neměnné.
-   Předtím nahrát repo na GitHub, popis na portálu odkazuje na návod.
+1. Uživatel projde ruční kontrolu v `docs/development.md` (před vydáním neproběhla); nálezy opravit ve verzi 0.1.1.
+2. Sledovat diskusi na portálu.
 
 ## Otevřené otázky / slepé uličky
 

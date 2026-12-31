@@ -45,7 +45,7 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 
 ## Další krok
 
-1. Task 6 z `docs/plans/2026-12-30-wifi-v0.1.md`: okno vysílače a přenos nastavení.
+1. Task 6 z `docs/plans/2026-12-30-wifi-v0.1.md`: červený křížek u převzatého bourání a plánovač vylepšení na bednách s číslem.
 2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
    Tip o mapě už ve hře je, do návodu ho ještě doplnit.
 
@@ -57,9 +57,10 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Čtení zásob Wi-Fi na drát zůstává na hráči (vysílač, výchozí vypnuto), popsat v nápovědě; testem ověřeno, že vysílač i roboport čtou jen svou síť
   (do „Roboporty v síti“ se vysílači počítají i skryté dílky oblasti). Odloženo:
   čtení přes nabíječku, která příkazy nečte a stačilo by jí povolit drát.
-- Neověřené: Ctrl+Z po položení duchů, které už převzala Wi-Fi, a Ctrl+X na budovách s číslem.
+- Zkouší uživatel ve hře: Ctrl+Z po položení duchů, které už převzala Wi-Fi, a Ctrl+X na budovách s číslem.
 - `cancel_deconstruct_area` s hráčem jiné force shodí hru; testy bez hráče to nezachytí, akce hráče zkoušet přes `tools/ui-check`.
-- Při stavbě vysílače se neukazuje výsledná oblast (jen po najetí myší nebo otevření), doladit v tasku 6.
+- Při stavbě vysílače se neukazuje výsledná oblast (jen po najetí myší nebo otevření). Rozhodnuto: nový vysílač
+  dál začíná s oblastí 32 × 32 (`DEFAULT_SIDE` v `scripts/area.lua`), náhled se nedělá.
 - Vysílač bez proudu ztratí nabíjení, ale dílky oblasti síť drží dál.
 - Žluté čáry z vysílače do roboportů pole znamenají, že vysílač je v síti 0 (hlavní pole). Příčina opravena: převzatý
   panel při zavření zapisoval neaktuální číslo sítě (přechod z roboportu rovnou na vysílač), viz `on_gui_opened`.
@@ -68,7 +69,7 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Na české klávesnici horní řada kláves nepíše číslice; v kalkulačce pomůže numerická klávesnice nebo tlačítka.
 - Signál s hodnotou 0 hra neposílá, nulový posun signálem proto znamená „platí ruční hodnota“. Patří do nápovědy.
 - Otočený blueprint bez očíslovaných beden nechá oblast neotočenou, protože otočení není z čeho poznat.
-- Neověřené: návrat zbourané budovy přes Ctrl+Z a výměna bedny za jiný typ (rychlé nahrazení), číslo se může ztratit.
+- Zkouší uživatel ve hře: návrat zbourané budovy přes Ctrl+Z a výměna bedny za jiný typ (rychlé nahrazení), číslo se může ztratit.
 - Vlaky a stanice ve Wi-Fi: vyřešit samostatně.
 - Robot se do jiné sítě přesune změnou `force`; samotný zápis `logistic_network` na síť cizí force skončí chybou.
 - Oblasti jsou jen na mapě; po přiblížení do detailu (vzdálený pohled) je hra nekreslí, tam slouží najetí myší nebo ovladač.

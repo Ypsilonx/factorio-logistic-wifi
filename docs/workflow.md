@@ -108,7 +108,7 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 - Požadavek v bedně sám roboty nepřivolá. Panel vysílače ukazuje počty robotů, přijaté signály a důvod, proč se nic neděje.
 - Po snížení nebo zrušení požadavku se přebyteční do pár vteřin vrátí. Kdo něco nese, nejdřív to doručí.
 - Roboti, které hráč vloží do vysílače ručně, jsou **stálí** a nevracejí se. Do požadovaného počtu se počítají.
-- Když roboti nestačí, dostane je dřív Wi-Fi s vyšší prioritou.
+- Když roboti nestačí, dostane je ta Wi-Fi, která si o ně řekla dřív.
 - Nabíjejí se ve vysílači a ve Wi-Fi nabíječkách, ne v roboportech pole.
 
 ## Příklad: výroba ozubených kol
@@ -127,5 +127,6 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 
 ## K dořešení jednotlivě
 
+- Priorita mezi Wi-Fi, když v poli není dost robotů pro všechny.
 - Vlaky: vykládka a nakládka ve Wi-Fi, komu patří bedny ve stanici.
 - Další situace doplňovat sem, jakmile se k nim dostaneme.

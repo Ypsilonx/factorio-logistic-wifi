@@ -360,8 +360,8 @@ function M.on_built(entity, settings, number)
   complete(zone)
   storage.zones[entity.unit_number] = zone
   script.register_on_object_destroyed(entity)
-  -- Vysílač by jinak posílal obsah své sítě na stejný drát, ze kterého čte požadavky.
-  entity.get_or_create_control_behavior().read_items_mode = defines.control_behavior.roboport.read_items_mode.none
+  -- Vysílač by jinak posílal obsah své sítě na stejný drát, ze kterého čte požadavky. Z blueprintu platí volba hráče.
+  if not next(settings) then entity.get_or_create_control_behavior().read_items_mode = defines.control_behavior.roboport.read_items_mode.none end
   rebuild_cells(zone)
   on_changed(zone)
 end

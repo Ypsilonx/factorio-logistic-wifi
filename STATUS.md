@@ -54,7 +54,8 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Před vydáním: snímky a GIF pro mod portál se sbírají v `docs/portal/`; doplnit další po taskech 3–6 a vyrobit vlastní `graphics/tech.png`.
 - Opravy a vylepšování (upgrade) dělá jen pole; na bedny s číslem plánovač vylepšení nejspíš nedosáhne (doladit v tasku 6).
 - Bourání převzaté Wi-Fi nemá červený křížek (hra ho kreslí jen force hráče); rozhodnuto dokreslit v tasku 6.
-- Čtení zásob Wi-Fi na drát zůstává na hráči (vysílač, výchozí vypnuto), popsat v nápovědě; ve hře neověřené. Odloženo:
+- Čtení zásob Wi-Fi na drát zůstává na hráči (vysílač, výchozí vypnuto), popsat v nápovědě; testem ověřeno, že vysílač i roboport čtou jen svou síť
+  (do „Roboporty v síti“ se vysílači počítají i skryté dílky oblasti). Odloženo:
   čtení přes nabíječku, která příkazy nečte a stačilo by jí povolit drát.
 - Neověřené: Ctrl+Z po položení duchů, které už převzala Wi-Fi, a Ctrl+X na budovách s číslem.
 - `cancel_deconstruct_area` s hráčem jiné force shodí hru; testy bez hráče to nezachytí, akce hráče zkoušet přes `tools/ui-check`.

@@ -39,6 +39,35 @@ return {
     },
   },
   {
+    -- Chrání: snížený počet robotů, který se neprojeví, dokud mají co vozit, a zboží ztracené při odvolání
+    name = "snížení počtu platí i uprostřed práce a zboží se neztratí",
+    setup = function(ctx)
+      scene(ctx, "lw-robots-d")
+      local number = remote.call("logistic-wifi", "get_channel", ctx.tx)
+      ctx.source, ctx.target = field.build(ctx, "passive-provider-chest", 8.5, 3.5), field.build(ctx, "requester-chest", 17.5, 3.5)
+      for _, chest in pairs({ ctx.source, ctx.target }) do remote.call("logistic-wifi", "set_channel", chest, number) end
+      ctx.source.insert({ name = "iron-plate", count = 100 })
+      ctx.target.get_requester_point().get_section(1).set_slot(1,
+        { value = { type = "item", name = "iron-plate", quality = "normal", comparator = "=" }, min = 30 })
+      signal(ctx, 10)
+    end,
+    steps = {
+      { ticks = 100, limit = 1500, ready = function(ctx) return ctx.target.get_item_count("iron-plate") >= 5 end, run = function(ctx)
+        if ctx.target.get_item_count("iron-plate") > 15 then error("test neměří nic, práce už skoro skončila") end
+        signal(ctx, 4)
+      end },
+      { ticks = 300, run = function(ctx)
+        if ctx.target.get_item_count("iron-plate") >= 30 then error("test neměří nic, práce skončila") end
+        expect(ctx, "uprostřed práce", 4, 36)
+      end },
+      { ticks = 100, limit = 2500, ready = function(ctx) return ctx.target.get_item_count("iron-plate") == 30 end, run = function() end },
+      { ticks = 200, run = function(ctx)
+        local got, rest = ctx.target.get_item_count("iron-plate"), ctx.source.get_item_count("iron-plate")
+        if got ~= 30 or rest ~= 70 then error("v cíli " .. got .. " (30), ve zdroji " .. rest .. " (70)") end
+      end },
+    },
+  },
+  {
     name = "ručně vložení roboti v zóně zůstanou a po zbourání vysílače se letící vrátí do pole",
     setup = function(ctx)
       scene(ctx, "lw-robots-b")

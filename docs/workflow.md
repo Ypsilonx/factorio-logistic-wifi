@@ -106,7 +106,7 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 - Parkují v roboportech pole. Wi-Fi si řekne o počet v okně vysílače („Požadovat roboty“) nebo signálem na drátu (např.
   `stavební robot = 50`); přijde-li obojí, platí pro daný druh robota signál. Volní roboti přiletí a začnou pracovat.
 - Požadavek v bedně sám roboty nepřivolá. Panel vysílače ukazuje počty robotů, přijaté signály a důvod, proč se nic neděje.
-- Po zrušení požadavku dokončí práci a odletí zpět nebo do jiné Wi-Fi.
+- Po snížení nebo zrušení požadavku se přebyteční do pár vteřin vrátí. Kdo něco nese, nejdřív to doručí.
 - Roboti, které hráč vloží do vysílače ručně, jsou **stálí** a nevracejí se. Do požadovaného počtu se počítají.
 - Když roboti nestačí, dostane je dřív Wi-Fi s vyšší prioritou.
 - Nabíjejí se ve vysílači a ve Wi-Fi nabíječkách, ne v roboportech pole.

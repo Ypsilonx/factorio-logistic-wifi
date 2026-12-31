@@ -102,9 +102,8 @@ local function launch(roboport, name, quality, count, force)
   return launched
 end
 
---- Je letící robot bez práce a bez nákladu?
-local function is_idle(robot)
-  if #robot.robot_order_queue > 0 then return false end
+--- Letí robot bez nákladu? Takový jde odvolat i s úkolem: změnou force hra úkol zruší a dá ho jinému robotovi.
+local function is_empty(robot)
   local cargo = robot.get_inventory(defines.inventory.robot_cargo)
   return not cargo or cargo.is_empty()
 end
@@ -142,7 +141,7 @@ function M.lend(zone, name, quality, count)
   return moved
 end
 
---- Vrátí nečinné roboty do hlavního pole; pracující se vrátí v některém z dalších kroků, až práci dokončí.
+--- Vrátí roboty do hlavního pole: napřed bez úkolu, pak letící naprázdno. Kdo něco nese, vrátí se až po doručení.
 --- @param zone WifiZone
 --- @param network LuaLogisticNetwork síť zóny
 --- @param name string
@@ -155,23 +154,28 @@ function M.recall(zone, network, name, quality, count)
   count = math.min(count, MAX_PER_STEP)
   local base = channels.parse_force_name(zone.entity.force.name)
   local moved = 0
-  -- Napřed letící, kteří nemají co dělat (i ti, kteří do zóny teprve letí), potom zaparkovaní.
-  for _, list in ipairs({ zone.incoming, network.robots }) do
-    for _, robot in pairs(list) do
-      if moved >= count then return moved end
-      if robot.valid and robot.force == zone.entity.force and robot.name == name and robot.quality.name == quality and is_idle(robot) then
-        robot.force = base
-        moved = moved + 1
+  --- Přeřadí do pole letící roboty bez nákladu; `busy` = i ty, kteří mají úkol.
+  local function take_flying(busy)
+    for _, list in ipairs({ zone.incoming, network.robots }) do
+      for _, robot in pairs(list) do
+        if moved >= count then return end
+        if robot.valid and robot.force == zone.entity.force and robot.name == name and robot.quality.name == quality
+          and is_empty(robot) and (busy or #robot.robot_order_queue == 0) then
+          robot.force = base
+          moved = moved + 1
+        end
       end
     end
   end
-  for i = #zone.incoming, 1, -1 do
-    local robot = zone.incoming[i]
-    if not robot.valid or robot.force ~= zone.entity.force then table.remove(zone.incoming, i) end
-  end
+  take_flying(false)
   for _, cell in pairs(network.cells) do
     if moved >= count then break end
     moved = moved + #launch(cell.owner, name, quality, count - moved, base)
+  end
+  take_flying(true)
+  for i = #zone.incoming, 1, -1 do
+    local robot = zone.incoming[i]
+    if not robot.valid or robot.force ~= zone.entity.force then table.remove(zone.incoming, i) end
   end
   return moved
 end

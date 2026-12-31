@@ -3,6 +3,8 @@
 local area = require("scripts.area")
 local badges = require("scripts.badges")
 local colors = require("scripts.colors")
+local jobs = require("scripts.jobs")
+local supply = require("scripts.supply")
 local zones = require("scripts.zones")
 
 local M = {}
@@ -108,6 +110,28 @@ local function show_outside(frame, zone)
   frame.lw_outside.caption = outside > 0 and { "logistic-wifi.area-orphans", outside } or ""
 end
 
+--- Vypíše roboty, priority práce a důvod, proč ve Wi-Fi něco stojí.
+local function show_status(frame, zone)
+  local state, text = zone.robot_state or { lines = {} }, { "" }
+  local function line(value)
+    if #text > 1 then text[#text + 1] = "\n" end
+    text[#text + 1] = value
+  end
+  for i, robot in ipairs(state.lines) do
+    if i > 5 then break end -- přeložený text smí mít nejvýš 20 částí
+    line({ robot.signal and "logistic-wifi.robots-signal" or "logistic-wifi.robots-request",
+      "[entity=" .. robot.name .. ",quality=" .. robot.quality .. "]", robot.count, robot.wanted })
+  end
+  for _, kind in ipairs(jobs.KINDS) do
+    local priority = zone.priorities and zone.priorities[kind]
+    if priority then line({ "logistic-wifi.job-" .. kind, "[virtual-signal=" .. jobs.signal_name(kind) .. "]", priority }) end
+  end
+  frame.lw_robots.caption = text
+  local problem = state.problem and "logistic-wifi.robots-" .. state.problem
+  if not problem and not zone.refill and supply.is_short(zone) then problem = "logistic-wifi.refill-needed" end
+  frame.lw_problem.caption = problem and { problem } or ""
+end
+
 --- Uloží číslo a rozměry z panelu do vysílače.
 local function apply(player, frame, zone)
   local wanted, number = read_fields(frame), tonumber(frame.lw_fields.lw_number.text)
@@ -172,8 +196,16 @@ function M.on_opened(event)
     type = "checkbox", name = "lw_refill", state = zone.refill == true,
     caption = { "logistic-wifi.refill" }, tooltip = { "logistic-wifi.refill-tooltip" },
   })
+  frame.add({ type = "line" })
+  for _, name in ipairs({ "lw_robots", "lw_problem" }) do
+    local label = frame.add({ type = "label", name = name, tooltip = { "logistic-wifi.robots-tooltip" } })
+    label.style.single_line = false
+    label.style.maximal_width = 220
+  end
+  frame.lw_problem.style.font_color = colors.INVALID
   show_signals(frame, zone)
   show_outside(frame, zone)
+  show_status(frame, zone)
   refresh(event.player_index, frame, zone)
   badges.refresh(player)
 end
@@ -188,6 +220,15 @@ function M.on_signals(zone)
       show_outside(frame, zone)
       refresh(player.index, frame, zone)
     end
+  end
+end
+
+--- Vysílač dokončil pravidelnou obsluhu: obnoví stav v otevřených panelech.
+--- @param zone WifiZone
+function M.on_status(zone)
+  for _, player in pairs(game.connected_players) do
+    local frame, opened = current(player)
+    if frame and opened == zone then show_status(frame, zone) end
   end
 end
 
@@ -233,8 +274,10 @@ end
 --- Přepnutí volby „Doplňovat z pole“ platí hned.
 function M.on_checked(event)
   if event.element.name ~= "lw_refill" then return end
-  local _, zone = current(game.get_player(event.player_index))
-  if zone then zone.refill = event.element.state end
+  local frame, zone = current(game.get_player(event.player_index))
+  if not zone then return end
+  zone.refill = event.element.state
+  show_status(frame, zone)
 end
 
 return M

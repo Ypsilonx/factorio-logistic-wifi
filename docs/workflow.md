@@ -89,6 +89,13 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 - **Vlastní přechod (A → B):** poptávková bedna pole → překladač → nabízející bedna Wi-Fi. Hodí se, když chce hráč
   mít zásobu Wi-Fi pod kontrolou.
 
+## Čtení zásob na drát
+
+- Roboport pole čte jen zásoby pole, vysílač jen zásoby své Wi-Fi. Rozhoduje číslo bedny, ne její místo.
+- Na společném drátu se obě čísla sečtou. Kdo je chce rozlišit, vede je zvlášť, třeba červeným a zeleným drátem.
+- Čtení je ve vysílači po postavení vypnuté, zapne se v jeho okně. Obsah pak jde na stejné dráty, ze kterých vysílač čte
+  příkazy: roboti ležící v bednách té Wi-Fi by se brali jako požadavek na půjčení robotů.
+
 ## Z Wi-Fi zpět do pole
 
 - Výrobky pro všechny dávej do nabízející bedny, která patří **poli**, i když stojí uprostřed Wi-Fi.
@@ -96,8 +103,10 @@ Wi-Fi je ve výchozím stavu **uzavřená**: její bedny si vyměňují zboží 
 
 ## Roboti
 
-- Parkují v roboportech pole. Wi-Fi si řekne o počet (např. `stavební robot = 50`), volní roboti přiletí a začnou
-  pracovat. Po zrušení požadavku dokončí práci a odletí zpět nebo do jiné Wi-Fi.
+- Parkují v roboportech pole. Wi-Fi si řekne o počet v okně vysílače („Požadovat roboty“) nebo signálem na drátu (např.
+  `stavební robot = 50`); přijde-li obojí, platí pro daný druh robota signál. Volní roboti přiletí a začnou pracovat.
+- Požadavek v bedně sám roboty nepřivolá. Panel vysílače ukazuje počty robotů, přijaté signály a důvod, proč se nic neděje.
+- Po zrušení požadavku dokončí práci a odletí zpět nebo do jiné Wi-Fi.
 - Roboti, které hráč vloží do vysílače ručně, jsou **stálí** a nevracejí se. Do požadovaného počtu se počítají.
 - Když roboti nestačí, dostane je dřív Wi-Fi s vyšší prioritou.
 - Nabíjejí se ve vysílači a ve Wi-Fi nabíječkách, ne v roboportech pole.

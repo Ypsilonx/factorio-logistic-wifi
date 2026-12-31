@@ -7,7 +7,8 @@ Date: 2026-12-30
     - Added the Wi-Fi transmitter, a small roboport that creates its own network inside the roboport field.
     - The area of a transmitter can be any rectangle, for example 5 x 20. Only its total size is limited (map setting).
     - The area can also be set by four circuit signals (width, height, shift right, shift down). A signal overrides the number in the transmitter panel.
-    - A transmitter borrows robots from the surrounding roboport network by circuit signal: send the robot item with the wanted count.
+    - A transmitter borrows robots from the surrounding roboport network: set a robot request in its window, or send the robot item with the wanted count as a circuit signal.
+    - The transmitter panel shows its robots, the received signals and why nothing is happening.
     - Two circuit signals (Wi-Fi: build, Wi-Fi: deconstruct) let a Wi-Fi take over ghosts and deconstruction in its area. The higher value wins where areas overlap.
     - The deconstruction planner also works on chests, chargers and transmitters with a Wi-Fi number.
     - A Wi-Fi network is closed by default. Turn on "Refill from the main field" to let the transmitter order what its chests are missing.

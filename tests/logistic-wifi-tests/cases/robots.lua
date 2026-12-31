@@ -25,6 +25,20 @@ return {
     },
   },
   {
+    -- Chrání: požadavek v okně vysílače, který hra nabízí, ale sama ho z pole nesplní
+    name = "roboty přivolá i požadavek v okně vysílače a signál má přednost",
+    setup = function(ctx)
+      scene(ctx, "lw-robots-c")
+      ctx.section = ctx.tx.get_logistic_sections().get_section(1)
+      ctx.section.set_slot(1, { value = { type = "item", name = "logistic-robot", quality = "normal", comparator = "=" }, min = 6 })
+    end,
+    steps = {
+      { ticks = 600, run = function(ctx) expect(ctx, "po požadavku", 6, 34); signal(ctx, 2) end },
+      { ticks = 300, run = function(ctx) expect(ctx, "se signálem", 2, 38); signal(ctx, 0); ctx.section.clear_slot(1) end },
+      { ticks = 300, run = function(ctx) expect(ctx, "po zrušení", 0, 40) end },
+    },
+  },
+  {
     name = "ručně vložení roboti v zóně zůstanou a po zbourání vysílače se letící vrátí do pole",
     setup = function(ctx)
       scene(ctx, "lw-robots-b")

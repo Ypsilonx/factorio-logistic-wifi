@@ -66,6 +66,28 @@ local function available(points)
   return free
 end
 
+--- Volné zboží v nabízejících a skladových bednách zóny.
+local function free_in_zone(network)
+  local free = available(network.provider_points)
+  for key, entry in pairs(available(network.storage_points)) do
+    if free[key] then free[key].count = free[key].count + entry.count else free[key] = entry end
+  end
+  return free
+end
+
+--- Chybí bednám zóny zboží, které v ní nikdo nenabízí?
+--- @param zone WifiZone
+--- @return boolean
+function M.is_short(zone)
+  local network = zone.stores.outlet.valid and zone.stores.outlet.logistic_network
+  if not network then return false end
+  local free = free_in_zone(network)
+  for key, entry in pairs(shortages(network)) do
+    if entry.count > (free[key] and free[key].count or 0) then return true end
+  end
+  return false
+end
+
 --- Přesune zboží mezi skrytými bednami po balících, aby se zachovala kvalita, poškození i zkáza.
 --- @param from LuaEntity
 --- @param to LuaEntity
@@ -185,10 +207,7 @@ function M.update(zone)
   move(stores.outlet, stores.back, surplus)
 
   if next(missing) then
-    local free = available(network.provider_points)
-    for key, entry in pairs(available(network.storage_points)) do
-      if not free[key] then free[key] = entry else free[key].count = free[key].count + entry.count end
-    end
+    local free = free_in_zone(network)
     for key, entry in pairs(missing) do
       local limit = prototypes.item[entry.name].stack_size * MAX_STACKS
       entry.count = math.min(limit, entry.count - (free[key] and free[key].count or 0))

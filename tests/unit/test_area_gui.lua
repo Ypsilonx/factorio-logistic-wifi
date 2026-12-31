@@ -44,6 +44,7 @@ local function world()
       return { rendering.draw_rectangle({ color = color, left_top = { rect.left, rect.top }, right_bottom = { rect.right, rect.bottom } }) }
     end,
   }
+  package.loaded["scripts.supply"] = { is_short = function() return true end }
   package.loaded["scripts.area_gui"] = nil
   local gui = require("scripts.area_gui")
   gui.on_opened({ player_index = 1, entity = entity })

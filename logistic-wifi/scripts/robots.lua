@@ -8,6 +8,12 @@ local ROBOT_TYPES = { "logistic-robot", "construction-robot" }
 -- Laditelná hodnota: kolik robotů jednoho druhu se nejvýš přesune při jednom kroku (krok je jednou za sekundu)
 local MAX_PER_STEP = 25
 
+--- @class WifiWanted požadavek na roboty jednoho druhu
+--- @field name string prototyp robota
+--- @field quality string
+--- @field count integer
+--- @field signal boolean|nil přišel signálem; jinak je z okna vysílače
+
 --- Spočítá změnu počtu půjčených robotů. Čistá funkce (test v tests/unit/test_robots.lua).
 --- Roboti, které hráč vložil do vysílače ručně, jsou stálí: do požadovaného počtu se počítají, ale nevracejí se.
 --- @param wanted integer počet ze signálu
@@ -170,12 +176,14 @@ function M.recall(zone, network, name, quality, count)
   return moved
 end
 
---- Srovná počty robotů zóny s požadavkem.
+--- Srovná počty robotů zóny s požadavkem a výsledek zapíše do zone.robot_state pro panel vysílače.
 --- @param zone WifiZone
---- @param wanted table<string, { name: string, quality: string, count: integer }> požadavek podle druhu robota
+--- @param wanted table<string, WifiWanted> požadavek podle druhu robota
 function M.update(zone, wanted)
   local _, channel = channels.parse_force_name(zone.entity.force.name)
   local network = channel and zone_network(zone)
+  local state = { lines = {} }
+  zone.robot_state = state
   if not network then return end
   -- Druhy, které už nikdo nechce, ale jsou ještě půjčené, mají požadavek 0.
   local kinds = {}
@@ -183,7 +191,10 @@ function M.update(zone, wanted)
   for key, entry in pairs(zone.borrowed) do
     kinds[key] = kinds[key] or { name = entry.name, quality = entry.quality, count = 0 }
   end
-  if not next(kinds) then return end
+  if not next(kinds) then
+    if network.all_logistic_robots + network.all_construction_robots == 0 then state.problem = "none-wanted" end
+    return
+  end
 
   local counts = M.count(zone, network)
   local others = {}
@@ -196,11 +207,21 @@ function M.update(zone, wanted)
   for key, kind in pairs(kinds) do
     local borrowed = zone.borrowed[key] and zone.borrowed[key].count or 0
     local own, change = M.plan(kind.count, counts[key] or 0, borrowed, others[key] or 0)
-    if change > 0 and zone.entity.energy > 0 then
-      own = own + M.lend(zone, kind.name, kind.quality, change)
+    local moved = 0
+    if change > 0 then
+      if zone.entity.energy == 0 then
+        state.problem = "no-power"
+      else
+        moved = M.lend(zone, kind.name, kind.quality, change)
+        if moved == 0 then state.problem = field_network(zone.entity) and "none-free" or "no-field" end
+      end
     elseif change < 0 then
-      own = own - M.recall(zone, network, kind.name, kind.quality, -change)
+      moved = -M.recall(zone, network, kind.name, kind.quality, -change)
     end
+    own = own + moved
+    state.lines[#state.lines + 1] = {
+      name = kind.name, quality = kind.quality, count = (counts[key] or 0) + moved, wanted = kind.count, signal = kind.signal,
+    }
     zone.borrowed[key] = own > 0 and { name = kind.name, quality = kind.quality, count = own } or nil
   end
 end

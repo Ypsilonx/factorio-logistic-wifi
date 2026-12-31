@@ -22,6 +22,7 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field cells LuaEntity[] neviditelné dílky oblasti
 --- @field borrowed table<string, { name: string, quality: string, count: integer }> půjčení roboti podle druhu
 --- @field incoming LuaEntity[] půjčení roboti, kteří do zóny teprve letí
+--- @field robot_state { lines: table[], problem: string|nil }|nil počty robotů a překážka pro panel (scripts/robots.lua)
 --- @field force_name string strana vysílače; po jeho zániku se podle ní dohledají letící roboti
 --- @field surface LuaSurface
 --- @field stores table<string, LuaEntity> skryté bedny intake, outlet, back a podle potřeby salvage (scripts/supply.lua)

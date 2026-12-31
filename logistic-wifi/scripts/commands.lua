@@ -1,4 +1,4 @@
---- Příkazy z obvodové sítě: jednou za sekundu přečte dráty vysílače a předá požadavky dál.
+--- Příkazy vysílači: jednou za sekundu přečte dráty a požadavky na roboty z jeho okna a předá je dál.
 local area = require("scripts.area")
 local area_gui = require("scripts.area_gui")
 local badges = require("scripts.badges")
@@ -23,9 +23,45 @@ for _, field in ipairs(area.FIELDS) do AREA_SIGNALS[area.signal_name(field)] = f
 local JOB_SIGNALS = {}
 for _, kind in ipairs(jobs.KINDS) do JOB_SIGNALS[jobs.signal_name(kind)] = kind end
 
+--- Robot, kterého předmět postaví, nil = předmět není robot.
+--- @param item_name string
+--- @return string|nil
+local function robot_of(item_name)
+  local item = prototypes.item[item_name]
+  local robot = item and item.place_result
+  return robot and ROBOT_TYPES[robot.type] and robot.name or nil
+end
+
+--- Doplní požadavky na roboty nastavené v okně vysílače; signál pro stejný druh robota má přednost.
+--- Hra podle nich shání roboty jen uvnitř Wi-Fi, z pole je musí přivést mod.
+--- @param entity LuaEntity vysílač
+--- @param wanted table<string, WifiWanted>
+local function add_requests(entity, wanted)
+  local sections = entity.get_logistic_sections()
+  for _, section in pairs(sections and sections.sections or {}) do
+    if section.active then
+      for _, filter in pairs(section.filters) do
+        local value = filter.value
+        local robot = type(value) == "table" and value.name and robot_of(value.name)
+        local count = robot and math.floor((filter.min or 0) * section.multiplier) or 0
+        if count > 0 then
+          local quality = value.quality or "normal"
+          local key = robots.key(robot, quality)
+          local entry = wanted[key]
+          if not entry then
+            wanted[key] = { name = robot, quality = quality, count = count }
+          elseif not entry.signal then
+            entry.count = entry.count + count
+          end
+        end
+      end
+    end
+  end
+end
+
 --- Přečte požadavky ze signálů na červeném i zeleném drátu.
 --- @param entity LuaEntity vysílač
---- @return table<string, { name: string, quality: string, count: integer }> wanted počty robotů
+--- @return table<string, WifiWanted> wanted počty robotů
 --- @return table shape rozměry oblasti, jen ty řízené signálem
 --- @return table<string, integer> priorities kladné priority stavění a bourání
 local function read(entity)
@@ -41,11 +77,10 @@ local function read(entity)
     elseif kind then
       priorities[kind] = (priorities[kind] or 0) + entry.count
     elseif entry.count > 0 and (signal.type == nil or signal.type == "item") then
-      local item = prototypes.item[signal.name]
-      local robot = item and item.place_result
-      if robot and ROBOT_TYPES[robot.type] then
+      local robot = robot_of(signal.name)
+      if robot then
         local quality = signal.quality or "normal"
-        wanted[robots.key(robot.name, quality)] = { name = robot.name, quality = quality, count = entry.count }
+        wanted[robots.key(robot, quality)] = { name = robot, quality = quality, count = entry.count, signal = true }
       end
     end
   end
@@ -68,9 +103,11 @@ function M.on_step(tick)
         -- Síť se po výměně dílků teprve skládá; roboti a zásoby se spočítají až v dalším kole.
         badges.refresh_all()
       else
+        add_requests(zone.entity, wanted)
         robots.update(zone, wanted)
         jobs.update(zone, priorities)
         supply.update(zone)
+        area_gui.on_status(zone)
       end
     end
   end

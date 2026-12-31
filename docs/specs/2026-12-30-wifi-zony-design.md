@@ -63,6 +63,8 @@ Zásobování řídí vanilla: poptávková bedna v zóně umí nastavit požada
 - Změna force přenese i označení k bourání a dráty sloupů zůstanou. Strom může bourat víc force, přeznačuje se proto příkazem.
 - Plánovač hráče na entity cizí force nedosáhne, výběr se pro ně opakuje skriptem (`scripts/planner.lua`).
 - Bez skladové bedny v síti nemá robot kam odložit zbourané věci, vysílač proto při práci přidá skrytou (`salvage`).
+- „Požadovat roboty“ v okně roboportu shání roboty jen ve vlastní síti. Mod ho čte přes `get_logistic_sections()`
+  (`get_logistic_point` ho nevrací) a roboty přivádí z pole.
 - `LuaEntity.active` je v 2.1 jen ke čtení → zóna se „vypne“ stažením robotů.
 
 ## Moduly

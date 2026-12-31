@@ -46,6 +46,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 
 - [ ] Panel vysílače: jméno i s ikonou, tužka a změna čísla (obsazené a nula neprojdou), oblast, „Doplňovat z pole“, zavření přes E i Esc.
 - [ ] Panel Wi-Fi oblast: změna rozměrů a posunu, červený obrys u neplatné oblasti, Enter i tlačítko, zavření.
+- [ ] Stav v panelu: bez robotů, požadavek z okna, signál, málo robotů v poli, vypnuté doplňování.
 - [ ] Oblast ze signálů: změna, neplatná hodnota a zrušení signálu při otevřeném panelu.
 - [ ] Wi-Fi na mapě: oblasti a jména, tlačítko v liště zkratek, minimapa.
 - [ ] Wi-Fi ovladač: klik, tažení, převzetí čísla z vysílače, pravé tlačítko, čísla nad budovami a jejich úklid po odložení.

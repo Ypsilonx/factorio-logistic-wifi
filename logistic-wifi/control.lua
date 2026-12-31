@@ -6,6 +6,7 @@ local area_gui = require("scripts.area_gui")
 local number_tool = require("scripts.number_tool")
 local blueprints = require("scripts.blueprints")
 local commands = require("scripts.commands")
+local map_view = require("scripts.map_view")
 
 -- Replaying researched technologies on a new force raises a completion event for
 -- each one. Other mods may scan the whole map in every callback. Mirror the
@@ -170,6 +171,7 @@ script.on_init(
         syncChannelLimit()
         syncChannelTechEnabled()
         zones.init_storage()
+        map_view.refresh_all()
     end
 )
 
@@ -180,6 +182,7 @@ script.on_configuration_changed(
         syncChannelLimit()
         syncChannelTechEnabled()
         zones.init_storage()
+        map_view.refresh_all()
         
         -- Sync channel tech during mod upgrade:
         --   When loading a map that was using a pre-tech version of the mod, auto-research the
@@ -221,6 +224,7 @@ script.on_event(defines.events.on_runtime_mod_setting_changed,
         if event.setting == "logiNetChannelLimit" then
             -- game.print("on_runtime_mod_setting_changed")
             syncChannelLimit()
+            map_view.refresh_all()
         end
     end
 )
@@ -253,7 +257,7 @@ script.on_event({defines.events.on_technology_effects_reset, defines.events.on_f
 --  [WI-FI ZÓNY]                                         --
 -----------------------------------------------------------
 
-zones.setup({ set_channel = set_channel })
+zones.setup({ set_channel = set_channel, on_changed = map_view.update, on_removed = map_view.clear })
 
 -- Kromě budov modu i bedny a jejich duchové: číslo si nesou v tagu blueprintu.
 local built_filter = {
@@ -294,6 +298,8 @@ script.on_event(defines.events.on_selected_entity_changed, function(event)
     local player = game.get_player(event.player_index)
     if not badges.holds_tool(player) then badges.refresh(player) end
 end)
+script.on_event(defines.events.on_lua_shortcut, map_view.on_shortcut)
+script.on_event({ defines.events.on_player_created, defines.events.on_player_changed_force }, map_view.refresh_all)
 script.on_event(defines.events.on_player_cursor_stack_changed, number_tool.on_cursor_changed)
 script.on_event(defines.events.on_player_changed_surface, number_tool.on_cursor_changed)
 script.on_event(defines.events.on_player_selected_area, number_tool.on_selected_area)
@@ -337,7 +343,7 @@ remote.add_interface("logistic-wifi", {
     --- Pojmenuje Wi-Fi; nil jméno smaže.
     --- @param entity LuaEntity
     --- @param name string|nil
-    set_name = function(entity, name) zones.get(entity).name = name end,
+    set_name = function(entity, name) zones.set_name(zones.get(entity), name) end,
     --- Vrátí jméno Wi-Fi.
     --- @param entity LuaEntity
     --- @return string|nil

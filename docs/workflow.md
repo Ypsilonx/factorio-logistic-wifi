@@ -51,6 +51,11 @@ Oblast se nastavuje v okně vysílače, nebo ji řídí obvodová síť čtyřmi
 - Když signály zadají neplatnou oblast (moc velkou nebo malou), platí dál ta předchozí a okno vysílače to ohlásí.
 - Blueprint si pamatuje ruční nastavení, ne hodnoty ze signálů.
 
+## Wi-Fi na mapě
+
+Mapa ukazuje oblast každé Wi-Fi v její barvě s číslem a jménem. Zapíná a vypíná se tlačítkem **Wi-Fi na mapě** v liště
+zkratek, každý hráč zvlášť; na začátku je zapnutá. Bedny se na mapě nekreslí.
+
 ## Blueprinty
 
 - Vložený vysílač dostane **nové volné číslo** a bedny a nabíječky ze stejného blueprintu ho převezmou. Přenese se

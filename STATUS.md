@@ -37,12 +37,15 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   a hodnotu signálu. Ověřeno testy (vanilla i Space Age) a snímky ze hry.
 - Jméno Wi-Fi (`zone.name`, i s ikonami): zadává se v panelu, ukazuje se u vysílače a v hláškách ovladače, cestuje v blueprintu.
   Číslo je v panelu zamčené, odemkne ho tužka i s vysvětlením, jak po ruční přestavbě připojit bedny. Ověřeno testy.
+- Wi-Fi na mapě (`scripts/map_view.lua`): barevné oblasti s číslem a jménem, každý hráč je přepíná tlačítkem v liště zkratek.
+  Ověřeno testy a snímky mapy.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
 1. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
 2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
+   Tip o mapě už ve hře je, do návodu ho ještě doplnit.
 
 ## Otevřené otázky / slepé uličky
 
@@ -60,5 +63,9 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Neověřené: návrat zbourané budovy přes Ctrl+Z a výměna bedny za jiný typ (rychlé nahrazení), číslo se může ztratit.
 - Vlaky a stanice ve Wi-Fi: vyřešit samostatně.
 - Robot se do jiné sítě přesune změnou `force`; samotný zápis `logistic_network` na síť cizí force skončí chybou.
+- Oblasti jsou jen na mapě; po přiblížení do detailu (vzdálený pohled) je hra nekreslí, tam slouží najetí myší nebo ovladač.
+- ❌ Navázat zobrazení na tlačítko mapy „Logistické sítě“ – `map_view_settings` jde jen zapisovat, stav tlačítka mod nezjistí.
+  Ani přidat vlastní tlačítko do panelu mapy vpravo nahoře nejde; uživatel rozhodl nechat ho v liště zkratek dole.
+- ❌ Popisky na mapě se stálou velikostí (`scale_with_zoom`) – v minimapě se slijí přes sebe.
 - ❌ Jedna bedna ve více sítích přímo – engine to neumí (ani `linked-container`, `proxy-container`); řešení přes vysílač je ve specu.
 - ❌ Přímé příkazy vanilla robotům – API je neumí (`robot_order_queue` je jen ke čtení).

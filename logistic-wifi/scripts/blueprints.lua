@@ -127,7 +127,8 @@ local function settle_transmitter(item)
   local zone = zones.get(entity)
   if zone then
     if shape then zones.set_area(zone, shape) end
-    zone.refill, zone.name = tag.refill, tag.name or zone.name
+    zone.refill = tag.refill
+    if tag.name then zones.set_name(zone, tag.name) end
     return zones.number(entity)
   end
   local base_name = channels.parse_force_name(entity.force.name)

@@ -206,7 +206,7 @@ function M.on_text_changed(event)
   local frame, zone = current(game.get_player(event.player_index))
   if not frame then return end
   if event.element.name == "lw_name" then
-    zone.name = event.element.text ~= "" and event.element.text or nil
+    zones.set_name(zone, event.element.text)
     badges.refresh_all()
   elseif event.element.parent == frame.lw_fields then refresh(event.player_index, frame, zone) end
 end

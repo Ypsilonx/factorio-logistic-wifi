@@ -39,7 +39,19 @@ local function send(ctx, values)
   end
 end
 
---- Ověří platnou oblast vysílače i to, že na ní opravdu stojí dílky.
+--- Oblasti nakreslené na mapě na povrchu testu, každá jako „x1 y1 x2 y2“.
+local function on_map(ctx)
+  local found = {}
+  for _, object in pairs(rendering.get_all_objects("logistic-wifi")) do
+    if object.surface == ctx.surface and object.render_mode == "chart" and object.type == "rectangle" and not object.filled then
+      local a, b = object.left_top.position, object.right_bottom.position
+      found[#found + 1] = table.concat({ a.x, a.y, b.x, b.y }, " ")
+    end
+  end
+  return table.concat(found, "; ")
+end
+
+--- Ověří platnou oblast vysílače i to, že na ní opravdu stojí dílky a že ji stejně ukazuje mapa.
 local function expect_area(ctx, what, expected)
   local a = call("get_area", ctx.tx)
   local text = table.concat({ a.width, a.height, a.shift_x, a.shift_y }, " ")
@@ -54,6 +66,8 @@ local function expect_area(ctx, what, expected)
   end
   local x, y = p.x - math.floor(a.width / 2) + a.shift_x, p.y - math.floor(a.height / 2) + a.shift_y
   if left ~= x or right ~= x + a.width or top ~= y or bottom ~= y + a.height then error(what .. ": dílky nesedí s oblastí") end
+  local want = table.concat({ left, top, right, bottom }, " ")
+  if on_map(ctx) ~= want then error(what .. ": na mapě je „" .. on_map(ctx) .. "“, čekáno „" .. want .. "“") end
 end
 
 return {
@@ -72,7 +86,8 @@ return {
         send(ctx, { height = 10, ["shift-y"] = 2 })
       end },
       { ticks = 600, run = function(ctx) expect_area(ctx, "výška a posun dolů", "14 10 1 2"); send(ctx, {}) end },
-      { ticks = 75, run = function(ctx) expect_area(ctx, "po zrušení", "14 6 1 0") end },
+      { ticks = 75, run = function(ctx) expect_area(ctx, "po zrušení", "14 6 1 0"); ctx.tx.destroy() end },
+      { ticks = 5, run = function(ctx) if on_map(ctx) ~= "" then error("oblast zbouraného vysílače zůstala na mapě") end end },
     },
   },
   {

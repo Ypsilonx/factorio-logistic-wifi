@@ -26,15 +26,22 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field stores table<string, LuaEntity> skryté bedny intake, outlet a back (scripts/supply.lua)
 --- @field request_signature string|nil naposledy zapsaná objednávka
 --- @field name string|nil jméno od hráče (smí obsahovat rich text), jen popisek; síť určuje číslo
+--- @field map_objects LuaRenderObject[]|nil oblast nakreslená na mapě
 --- @field refill boolean|nil doplňovat z pole, co ve Wi-Fi chybí; nil = uzavřená Wi-Fi
 
 --- Přepnutí entity do sítě; dodá control.lua, kde je převzatá logika sítí.
 --- @type fun(entity: LuaEntity, channel: integer)
 local set_channel
 
---- Napojí modul na převzatou logiku sítí.
---- @param functions { set_channel: fun(entity: LuaEntity, channel: integer) }
-function M.setup(functions) set_channel = functions.set_channel end
+--- Hlášení, že se vysílač změnil (číslo, oblast, jméno) nebo zanikl; poslouchá mapa (scripts/map_view.lua).
+--- @type fun(zone: WifiZone)
+local on_changed, on_removed
+
+--- Napojí modul na převzatou logiku sítí a na mapu.
+--- @param functions { set_channel: fun(entity: LuaEntity, channel: integer), on_changed: fun(zone: WifiZone), on_removed: fun(zone: WifiZone) }
+function M.setup(functions)
+  set_channel, on_changed, on_removed = functions.set_channel, functions.on_changed, functions.on_removed
+end
 
 --- Největší povolený obsah oblasti (nastavení mapy).
 --- @return integer
@@ -52,6 +59,14 @@ end
 --- @return string
 function M.title(zone)
   return M.number(zone.entity) .. (zone.name and " " .. zone.name or "")
+end
+
+--- Pojmenuje Wi-Fi.
+--- @param zone WifiZone
+--- @param name string|nil prázdné jméno se bere jako žádné
+function M.set_name(zone, name)
+  zone.name = name ~= "" and name or nil
+  on_changed(zone)
 end
 
 --- Typy entit, kterým hráč dává číslo ovladačem (k nim ještě nabíječka).
@@ -233,6 +248,7 @@ local function update_area(zone)
   if not wanted or area.equal(wanted, zone.area) then return false end
   zone.area = wanted
   rebuild_cells(zone)
+  on_changed(zone)
   return true
 end
 
@@ -284,6 +300,7 @@ function M.init_storage()
   storage.zones = storage.zones or {}
   for unit_number, zone in pairs(storage.zones) do
     if not zone.entity.valid then
+      on_removed(zone)
       supply.remove(zone)
       destroy_cells(zone.cells)
       storage.zones[unit_number] = nil
@@ -342,6 +359,7 @@ function M.on_built(entity, settings, number)
   -- Vysílač by jinak posílal obsah své sítě na stejný drát, ze kterého čte požadavky.
   entity.get_or_create_control_behavior().read_items_mode = defines.control_behavior.roboport.read_items_mode.none
   rebuild_cells(zone)
+  on_changed(zone)
 end
 
 --- Postavená nabíječka se připojí k zóně, v jejíž oblasti stojí; v překryvu k nejbližšímu vysílači.
@@ -385,6 +403,7 @@ function M.on_channel_changed(entity)
     zone.force_name = entity.force.name
     supply.ensure(zone)
     if not select(2, channels.parse_force_name(zone.force_name)) then zone.borrowed, zone.incoming = {}, {} end
+    on_changed(zone)
   end
 end
 
@@ -393,6 +412,7 @@ end
 function M.on_destroyed(unit_number)
   local zone = storage.zones[unit_number]
   if not zone then return end
+  on_removed(zone)
   supply.remove(zone)
   destroy_cells(zone.cells)
   release_flying(zone, (channels.parse_force_name(zone.force_name)))

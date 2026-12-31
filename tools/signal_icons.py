@@ -1,4 +1,4 @@
-"""Nakreslí ikony signálů Wi-Fi oblasti: uv run --no-project --with pillow python tools/signal_icons.py"""
+"""Nakreslí ikony signálů Wi-Fi oblasti a tlačítka „Wi-Fi na mapě“: uv run --no-project --with pillow python tools/signal_icons.py"""
 
 from pathlib import Path
 
@@ -50,6 +50,26 @@ def icon(shift):
     return image
 
 
+def map_icon():
+    """Bílá ikona tlačítka: složená mapa a nad ní Wi-Fi znak."""
+    image = Image.new("RGBA", (SIZE * SCALE, SIZE * SCALE))
+    draw = ImageDraw.Draw(image)
+    white, width = (255, 255, 255, 255), 4 * SCALE
+    top, bottom = [(5, 30), (23, 24), (41, 30), (59, 24)], [(5, 60), (23, 54), (41, 60), (59, 54)]
+    scaled = [[(x * SCALE, y * SCALE) for x, y in side] for side in (top, bottom)]
+    draw.line([*scaled[0], *reversed(scaled[1]), *scaled[0][:2]], fill=white, width=width, joint="curve")
+    for upper, lower in list(zip(*scaled))[1:3]:
+        draw.line((upper, lower), fill=white, width=width // 2)
+    # Mapa se pod znakem vymaže, ať se tvary neslijí.
+    x, y = 32, 38
+    draw.pieslice([c * SCALE for c in (x - 38, y - 38, x + 38, y + 38)], 222, 318, fill=(0, 0, 0, 0))
+    for radius in (12, 22, 32):
+        draw.arc([c * SCALE for c in (x - radius, y - radius, x + radius, y + radius)], 228, 312, fill=white, width=5 * SCALE)
+    draw.ellipse([c * SCALE for c in (x - 4, y - 4, x + 4, y + 4)], fill=white)
+    return image
+
+
+map_icon().resize((SIZE, SIZE), Image.Resampling.LANCZOS).save(OUTPUT / "shortcut-map.png")
 for name, shift, vertical in (("width", False, False), ("height", False, True),
                               ("shift-x", True, False), ("shift-y", True, True)):
     picture = icon(shift)

@@ -17,4 +17,12 @@ data:extend({
     indent = 1,
     starting_status = "unlocked",
   },
+  {
+    type = "tips-and-tricks-item",
+    name = "logistic-wifi-map",
+    category = "logistic-wifi",
+    order = "c",
+    indent = 1,
+    starting_status = "unlocked",
+  },
 })

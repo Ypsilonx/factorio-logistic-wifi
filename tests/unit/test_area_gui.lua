@@ -32,6 +32,7 @@ local function world()
       return nil, 2
     end,
     number = function() return zone.number end,
+    set_name = function(z, name) z.name = name end,
     outside = function() return 2 end,
     check_number = function(_, number) return number == 5 and "taken" or nil end,
     renumber = function(z, number) z.number = number end,

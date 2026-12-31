@@ -16,6 +16,7 @@ Enjoying the mod? You can support its development:
 - Every transmitter has a number. Click chests with the Wi-Fi remote and enter it, or click the transmitter first to pick it up.
 - The area of a transmitter is any rectangle, set in its window or by circuit signals (width, height, shift right, shift down).
 - Name a network, with icons if you like, to remember what it does.
+- The map shows every network area with its number and name. Toggle it with a shortcut.
 - Robot and inserter research bonuses apply to every network.
 - Switches over saves from Logistic Network Channels and its 2.1 fork. Back up your save first.
 

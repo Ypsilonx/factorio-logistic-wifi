@@ -1,6 +1,7 @@
 ---@diagnostic disable: undefined-global
 --- Wi-Fi ovladač s napodobeninou GUI.
---- Chrání: klik na bednu → číslo → přiřazení, odmítnutí neexistující Wi-Fi, převzetí čísla z vysílače a návrat do pole.
+--- Chrání: klik na bednu → číslo → přiřazení, odmítnutí neexistující Wi-Fi, převzetí čísla z vysílače, návrat do pole
+--- a vrácení dílku oblasti do pole (Wi-Fi by přišla o pokrytí).
 local A = require("assert")
 local element = require("fake_gui").element
 
@@ -55,6 +56,10 @@ return {
     A.eq(player.gui.screen.lw_keypad, nil, "bez kalkulačky")
     tool.on_reverse_selected_area(selection(entity("chest", 3), entity("tx", 3)))
     A.eq(log.count .. "→" .. log.number, "1→0", "návrat do pole bez vysílače")
+    local cell = entity("logistic-wifi-cell-8", 3)
+    cell.type = "roboport"
+    tool.on_reverse_selected_area(selection(entity("chest", 3), cell, entity("roboport", 3)))
+    A.eq(log.count, 2, "bedna a roboport ze savu původního modu, bez dílku oblasti")
     log.holds = false
     tool.on_cursor_changed({ player_index = 1 })
     tool.on_selected_area(selection(entity("chest", 0)))

@@ -2,6 +2,7 @@
 --- pravé tlačítko vrátí bedny poli a Shift otevře kalkulačku i s převzatým číslem.
 local badges = require("scripts.badges")
 local channels = require("control.channels")
+local hidden = require("scripts.hidden")
 local zones = require("scripts.zones")
 
 local M = {}
@@ -134,7 +135,9 @@ function M.on_reverse_selected_area(event)
   local player = game.get_player(event.player_index)
   local result = sort_out(player, event.entities)
   for _, entity in pairs(event.entities) do
-    if entity.type == "roboport" and entity.name ~= zones.TRANSMITTER and entity.name ~= zones.CHARGER and zones.number(entity) > 0 then
+    -- Skryté dílky oblasti jsou také roboporty; vrácené do pole by Wi-Fi vzaly pokrytí
+    local ordinary = entity.type == "roboport" and entity.name ~= zones.TRANSMITTER and entity.name ~= zones.CHARGER and not hidden.is_hidden(entity.name)
+    if ordinary and zones.number(entity) > 0 then
       result[#result + 1] = entity
     end
   end

@@ -11,7 +11,8 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Propojit mod do hry | `bash tools/link-mod.sh` |
 | Jednotkové testy | `bash tools/run-unit.sh` |
 | Integrační testy | `bash tools/run-tests.sh vanilla` / `space-age` (mohou běžet souběžně) |
-| Kompatibilita s jinými mody | `bash tools/run-tests.sh mods <mod>…` (potřebuje `cases/compat.lua`, zatím chybí) |
+| Kompatibilita s jinými mody | `bash tools/run-tests.sh mods <mod>…` (kontroly v `cases/compat.lua`; různé sady mohou běžet souběžně) |
+| Výkon | `bash tools/run-perf.sh` (asi 40 s, nic jiného přitom nespouštět) |
 | Sestavit zip | `bash tools/package.sh` |
 | Sprity vysílače | `blender -b --factory-startup --python blender/build_sprites.py -- --draft` (náhled ~20 s, `blender/renders/preview.png`), `--entity` (jen budova), `--charger` (nabíječka, ~35 s), bez přepínače vše (~3,5 min) |
 | Ikony signálů a tlačítka mapy | `uv run --no-project --with pillow python tools/signal_icons.py` |
@@ -42,6 +43,24 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Bonusy přenášené do sítí | `logistic-wifi/control.lua`, `logistics_effects` |
 | Štítky na portálu | `tools/publish.sh`, `TAGS` |
 
+## Výkon
+
+Factorio 2.1.28, pole 10 × 10 roboportů, 29 míst po 10 přijímacích truhlách, 3 600 ticků (2026-12-31):
+
+| Režim | ms/tick | skripty ms | nejdelší tick skriptů |
+|---|---|---|---|
+| bedny v poli, bez vysílačů | 0,13 | 0,003 | 0,3 |
+| 29 Wi-Fi s půjčenými roboty a doplňováním | 0,45 | 0,20 | 2–3 |
+| 29 Wi-Fi, v poli nejsou volní roboti | 0,39 | 0,20 | 3 |
+
+Práce vysílačů se rozkládá do deseti skupin podle `zone.slot`, ne podle `unit_number` (stejně rozestavěné vysílače by běžely
+všechny v jednom ticku, špička byla 5–12 ms).
+
+## Kompatibilita
+
+Ověřeno 2026-12-31: Warehousing + WideChestsLogistic + aai-containers, bobplates + boblogistics + bobinserters + bobtech, pymodpack.
+Předpoklady výzkumu se doplňují podle surovin receptů v `data-final-fixes.lua` (`prototypes/research.lua`).
+
 ## Ruční kontrola před vydáním
 
 - [ ] Panel vysílače: jméno i s ikonou, tužka a změna čísla (obsazené a nula neprojdou), oblast, „Doplňovat z pole“, zavření přes E i Esc.
@@ -52,6 +71,9 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 - [ ] Wi-Fi ovladač: klik, tažení, převzetí čísla z vysílače, pravé tlačítko, čísla nad budovami a jejich úklid po odložení.
 - [ ] Kopírování nastavení mezi bednami.
 - [ ] Plánovač bourání (i s Shiftem a s filtrem) na bedně s číslem, vysílači a převzatých duších; Ctrl+Z po stavbě i bourání.
+- [ ] Plánovač vylepšení na bedně s číslem (tažení, Shift); výměna bedny s číslem za jiný typ.
+- [ ] Snížení limitu sítí v nastavení mapy: zrušené Wi-Fi přejdou do pole, mapa i čísla sedí.
+- [ ] Spojování beden modu Wide Chests Logistic na bednách s číslem.
 - [ ] Tipy a triky česky i anglicky.
 - [ ] `docs/mod-portal.md` popisuje jen to, co mod opravdu umí.
 

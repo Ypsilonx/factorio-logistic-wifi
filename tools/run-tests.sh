@@ -13,6 +13,8 @@ FACTORIO="${FACTORIO_EXE:-C:/STEAM/steamapps/common/Factorio/bin/x64/factorio.ex
 VARIANT="${1:-vanilla}"
 shift || true
 RUN="$ROOT/.test-run/$VARIANT"
+# Každá sada cizích modů má vlastní složku, ať mohou běžet souběžně.
+[ "$VARIANT" = "mods" ] && RUN="$RUN-${1:-}"
 # Vlastní port pro každou variantu, ať mohou běžet souběžně.
 PORT=34297
 [ "$VARIANT" = "space-age" ] && PORT=34298

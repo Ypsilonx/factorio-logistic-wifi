@@ -10,6 +10,7 @@ runner.register(require("cases.jobs"))
 runner.register(require("cases.isolation"))
 runner.register(require("cases.numbers"))
 runner.register(require("cases.blueprints"))
+runner.register(require("cases.compat"))
 
 script.on_init(runner.on_init)
 script.on_load(runner.on_load)

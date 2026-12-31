@@ -14,6 +14,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Kompatibilita s jinými mody | `bash tools/run-tests.sh mods <mod>…` (potřebuje `cases/compat.lua`, zatím chybí) |
 | Sestavit zip | `bash tools/package.sh` |
 | Sprity vysílače | `blender -b --factory-startup --python blender/build_sprites.py -- --draft` (náhled ~20 s, `blender/renders/preview.png`), `--entity` (jen budova), `--charger` (nabíječka, ~35 s), bez přepínače vše (~3,5 min) |
+| Ikony signálů oblasti | `uv run --no-project --with pillow python tools/signal_icons.py` |
 | Obrázky a GIF pro mod portál | `bash tools/portal-shots.sh` → `docs/portal/` (scény v `tools/portal-shots/control.lua`) |
 | Vydat | `bash tools/publish.sh [--new] [--details] [--dry-run]` |
 
@@ -24,7 +25,8 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Výchozí a nejvyšší počet sítí | `logistic-wifi/settings.lua`, `logiNetChannelLimit` |
 | Výchozí, nejkratší a nejdelší strana oblasti | `logistic-wifi/scripts/area.lua`, `DEFAULT_SIDE`, `MIN_SIDE`, `MAX_SIDE` |
 | Největší obsah oblasti | `logistic-wifi/settings.lua`, `logistic-wifi-max-area` |
-| Barvy obrysu oblasti | `logistic-wifi/scripts/area_gui.lua`, `COLOR_OK`, `COLOR_BAD` |
+| Barvy a tvar ikon signálů oblasti (pak spustit skript) | `tools/signal_icons.py`, `ARROW`, `AREA`, `OLD_AREA` |
+| Barva obrysu neplatné oblasti | `logistic-wifi/scripts/colors.lua`, `INVALID` |
 | Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
 | Kolik balíků jednoho předmětu se objedná najednou | `logistic-wifi/scripts/supply.lua`, `MAX_STACKS` |
 | Velikost a barvy čísel u budov | `logistic-wifi/scripts/badges.lua`, `SCALE_PER_TILE`, `COLOR*` |
@@ -42,6 +44,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 
 - [ ] Panel vysílače: změna čísla (obsazené a nula neprojdou), oblast, „Doplňovat z pole“, zavření přes E i Esc.
 - [ ] Panel Wi-Fi oblast: změna rozměrů a posunu, červený obrys u neplatné oblasti, Enter i tlačítko, zavření.
+- [ ] Oblast ze signálů: změna, neplatná hodnota a zrušení signálu při otevřeném panelu.
 - [ ] Wi-Fi ovladač: klik, tažení, převzetí čísla z vysílače, pravé tlačítko, čísla nad budovami a jejich úklid po odložení.
 - [ ] Kopírování nastavení mezi bednami.
 - [ ] Tipy a triky česky i anglicky.

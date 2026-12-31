@@ -14,7 +14,7 @@ local TAG = "lw"
 --- @field own boolean|nil vysílač s tímto číslem je ve stejném blueprintu
 --- @field final boolean|nil číslo je vyřešené, stavba ho jen použije (duch čekající na robota)
 --- @field offset number[]|nil poloha bedny vůči vysílači, podle které se pozná otočení
---- @field area WifiArea|nil jen vysílač
+--- @field area WifiArea|nil jen vysílač, ruční nastavení bez signálů
 --- @field refill boolean|nil jen vysílač
 
 --- Jméno budovy, i když je to zatím duch.
@@ -44,7 +44,7 @@ local function describe(entity)
     return tag and { number = tag.number, area = tag.area, refill = tag.refill }
   end
   local zone = zones.get(entity)
-  if zone then return { number = zones.number(entity), area = zone.area, refill = zone.refill } end
+  if zone then return { number = zones.number(entity), area = zone.manual, refill = zone.refill } end
   if zones.is_assignable(entity) and zones.number(entity) > 0 then return { number = zones.number(entity) } end
 end
 
@@ -183,7 +183,7 @@ function M.on_died(event)
   ghost.force = base_name
   local zone = storage.zones[event.unit_number]
   if is_transmitter(ghost) then zones.reserve(base_name, number, ghost) end
-  set_ghost_tag(ghost, { number = number, final = true, area = zone and zone.area, refill = zone and zone.refill })
+  set_ghost_tag(ghost, { number = number, final = true, area = zone and zone.manual, refill = zone and zone.refill })
 end
 
 return M

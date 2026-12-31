@@ -1,6 +1,6 @@
 # Stav projektu
 
-Aktualizováno: 2026-12-30
+Aktualizováno: 2026-12-31
 
 ## Cíl
 
@@ -32,13 +32,15 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   barevný rámeček. Ověřeno snímky ze hry.
 - Nový vzhled vysílače: kulatý, šikmá anténa, otevírací poklop (`door_animation_up`) a pulzující světlo (`base_animation`),
   ověřeno snímky ze hry.
+- Oblast řízená signály šířka, výška, posun doprava, posun dolů (`prototypes/signals.lua`, čte `scripts/commands.lua`). Signál má
+  přednost před ručním nastavením (`zone.manual`), neplatná kombinace nechá poslední platnou oblast. Panel ukazuje ikonu
+  a hodnotu signálu. Ověřeno testy (vanilla i Space Age) a snímky ze hry.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Oblast řízená čtyřmi vlastními signály s ikonami (šířka, výška, posun doprava, posun dolů). Signál má přednost před ručním
-   nastavením, bez signálu platí ruční hodnota, při neplatném rozměru zůstane poslední platná oblast.
-2. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
+1. Task 5 z `docs/plans/2026-12-30-wifi-v0.1.md`: stavění a bourání podle priority, včetně materiálu na duchy.
+2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
 
 ## Otevřené otázky / slepé uličky
 
@@ -51,6 +53,7 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Čáry jdou vyfotit jen z okna hry se skutečným kurzorem; `take_screenshot` je nekreslí.
 - Popisky (jména) sítí zůstaly v uložených hrách (`storage.channel_labels`), ale okno pro ně teď není; vrátit v tasku 6.
 - Na české klávesnici horní řada kláves nepíše číslice; v kalkulačce pomůže numerická klávesnice nebo tlačítka.
+- Signál s hodnotou 0 hra neposílá, nulový posun signálem proto znamená „platí ruční hodnota“. Patří do nápovědy.
 - Otočený blueprint bez očíslovaných beden nechá oblast neotočenou, protože otočení není z čeho poznat.
 - Neověřené: návrat zbourané budovy přes Ctrl+Z a výměna bedny za jiný typ (rychlé nahrazení), číslo se může ztratit.
 - Vlaky a stanice ve Wi-Fi: vyřešit samostatně.

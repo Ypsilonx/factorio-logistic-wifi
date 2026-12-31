@@ -15,7 +15,9 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 
 --- @class WifiZone
 --- @field entity LuaEntity vysílač
---- @field area WifiArea
+--- @field area WifiArea platná oblast, podle které stojí dílky
+--- @field manual WifiArea oblast nastavená hráčem; platí pro rozměry, které neřídí signál
+--- @field area_signals table|nil rozměry naposledy přečtené ze signálů (klíče jako WifiArea)
 --- @field cells LuaEntity[] neviditelné dílky oblasti
 --- @field borrowed table<string, { name: string, quality: string, count: integer }> půjčení roboti podle druhu
 --- @field incoming LuaEntity[] půjčení roboti, kteří do zóny teprve letí
@@ -213,7 +215,32 @@ local function rebuild_cells(zone)
   destroy_cells(old)
 end
 
---- Nastaví oblast vysílače.
+--- Uvede platnou oblast do souladu s ručním nastavením a signály. Neplatná kombinace nechá poslední platnou oblast.
+--- @param zone WifiZone
+--- @return boolean changed
+local function update_area(zone)
+  local wanted = zone.manual
+  -- Samotné ruční nastavení se znovu nekontroluje: po snížení limitu v nastavení mapy si vysílač velikost nechá.
+  if zone.area_signals then wanted = area.normalize(area.merge(zone.manual, zone.area_signals), M.max_area()) end
+  if not wanted or area.equal(wanted, zone.area) then return false end
+  zone.area = wanted
+  rebuild_cells(zone)
+  return true
+end
+
+--- Převezme rozměry ze signálů.
+--- @param zone WifiZone
+--- @param signals table rozměry, které signál řídí; prázdná = platí ruční nastavení
+--- @return boolean signals_changed
+--- @return boolean area_changed
+function M.set_area_signals(zone, signals)
+  local signals_changed = not area.equal(signals, zone.area_signals)
+  zone.area_signals = next(signals) and signals or nil
+  -- I beze změny signálu: neplatnou kombinaci mohlo opravit zvýšení limitu v nastavení mapy.
+  return signals_changed, update_area(zone)
+end
+
+--- Nastaví oblast vysílače ručně; rozměry řízené signálem se projeví až po jeho zrušení.
 --- @param zone WifiZone
 --- @param wanted WifiArea
 --- @return string|nil problem důvod odmítnutí (viz area.normalize)
@@ -221,13 +248,14 @@ end
 function M.set_area(zone, wanted)
   local normalized, problem = area.normalize(wanted, M.max_area())
   if not normalized then return problem end
-  zone.area = normalized
-  rebuild_cells(zone)
+  zone.manual = normalized
+  update_area(zone)
   return nil, M.outside(zone)
 end
 
 --- Doplní údaje, které zóně chybějí (nový vysílač nebo uložená hra ze starší verze).
 local function complete(zone)
+  zone.manual = zone.manual or zone.area
   zone.borrowed = zone.borrowed or {}
   zone.incoming = zone.incoming or {}
   zone.force_name = zone.entity.force.name
@@ -333,7 +361,7 @@ function M.on_cloned(source, destination)
     destination.destroy()
   elseif destination.name == M.TRANSMITTER then
     local original = M.get(source)
-    M.on_built(destination, original and original.area, nil, original and original.refill)
+    M.on_built(destination, original and original.manual, nil, original and original.refill)
   end
 end
 

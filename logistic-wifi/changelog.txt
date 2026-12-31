@@ -6,6 +6,7 @@ Date: 2026-12-30
   Features:
     - Added the Wi-Fi transmitter, a small roboport that creates its own network inside the roboport field.
     - The area of a transmitter can be any rectangle, for example 5 x 20. Only its total size is limited (map setting).
+    - The area can also be set by four circuit signals (width, height, shift right, shift down). A signal overrides the number in the transmitter panel.
     - A transmitter borrows robots from the surrounding roboport network by circuit signal: send the robot item with the wanted count.
     - A Wi-Fi network is closed by default. Turn on "Refill from the main field" to let the transmitter order what its chests are missing.
     - Every transmitter has a number, the main field is always 0. Hovering a transmitter or its chest shows the number.

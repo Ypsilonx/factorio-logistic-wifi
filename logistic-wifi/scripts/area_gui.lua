@@ -8,7 +8,7 @@ local zones = require("scripts.zones")
 local M = {}
 
 local FRAME = "lw_area_frame"
-local FIELDS = { "width", "height", "shift_x", "shift_y" }
+local FIELDS = area.FIELDS
 
 --- Smaže oblast nakreslenou panelem.
 local function clear_outline(player_index)
@@ -41,17 +41,36 @@ local function write_fields(frame, shape)
   for _, field in ipairs(FIELDS) do frame.lw_fields["lw_" .. field].text = tostring(shape[field]) end
 end
 
---- Přepočítá obsah a obrys podle rozepsaných hodnot; tlačítko povolí jen u platné oblasti.
+--- Vypíše ke každému rozměru ikonu jeho signálu a hodnotu, která právě přichází.
+local function show_signals(frame, zone)
+  for _, field in ipairs(FIELDS) do
+    local value = zone.area_signals and zone.area_signals[field]
+    frame.lw_fields["lw_signal_" .. field].caption =
+      "[virtual-signal=" .. area.signal_name(field) .. "]" .. (value and " " .. value or "")
+  end
+end
+
+--- Přepočítá obsah a obrys podle rozepsaných hodnot a signálů; tlačítko povolí jen u platného ručního nastavení.
 local function refresh(player_index, frame, zone)
   local wanted, max_area, number = read_fields(frame), zones.max_area(), tonumber(frame.lw_fields.lw_number.text)
   local entity, number_problem = zone.entity, zones.check_number(zone, number)
   local shape, problem
   if wanted then shape, problem = area.normalize(wanted, max_area) else problem = "incomplete" end
+  frame.lw_apply.enabled = problem == nil and number_problem == nil
+  local signal_problem
+  if shape and zone.area_signals then
+    wanted = area.merge(shape, zone.area_signals)
+    shape, signal_problem = area.normalize(wanted, max_area)
+    -- Neplatný signál nic nemění, ukáže se proto oblast, která platí dál.
+    if signal_problem then shape = zone.area end
+  end
   frame.lw_size.caption = { "logistic-wifi.area-size", wanted and wanted.width * wanted.height or "?", max_area }
   frame.lw_status.caption = problem and { "logistic-wifi.area-" .. problem, area.MIN_SIDE, area.MAX_SIDE } or ""
+  if signal_problem then
+    frame.lw_status.caption = { "logistic-wifi.signal-invalid", { "logistic-wifi.area-" .. signal_problem, area.MIN_SIDE, area.MAX_SIDE } }
+  end
   if number_problem then frame.lw_status.caption = { "logistic-wifi.number-" .. number_problem, number or "?", storage.channelLimit - 1 } end
-  frame.lw_apply.enabled = problem == nil and number_problem == nil
-  if wanted and wanted.width >= 1 and wanted.height >= 1 and wanted.width <= 1000 and wanted.height <= 1000 then
+  if shape or wanted and wanted.width >= 1 and wanted.height >= 1 and wanted.width <= 1000 and wanted.height <= 1000 then
     if not shape then
       shape = { width = math.floor(wanted.width), height = math.floor(wanted.height), shift_x = 0, shift_y = 0 }
     end
@@ -81,10 +100,10 @@ local function apply(player, frame, zone)
   local wanted, number = read_fields(frame), tonumber(frame.lw_fields.lw_number.text)
   if not wanted or zones.check_number(zone, number) then return end
   if not zones.set_area(zone, wanted) then
-    write_fields(frame, zone.area)
+    write_fields(frame, zone.manual)
     zones.renumber(zone, number)
     badges.refresh_all()
-    end
+  end
   refresh(player.index, frame, zone)
   show_outside(frame, zone)
 end
@@ -99,17 +118,19 @@ function M.on_opened(event)
     type = "frame", name = FRAME, direction = "vertical", caption = { "logistic-wifi.panel-title" },
     anchor = { gui = defines.relative_gui_type.roboport_gui, position = defines.relative_gui_position.right, names = { zones.TRANSMITTER } },
   })
-  local fields = frame.add({ type = "table", name = "lw_fields", column_count = 2 })
+  local fields = frame.add({ type = "table", name = "lw_fields", column_count = 3 })
   fields.add({ type = "label", caption = { "logistic-wifi.number" }, tooltip = { "logistic-wifi.number-tooltip" } })
   local number = fields.add({ type = "textfield", name = "lw_number", text = tostring(zones.number(zone.entity)), numeric = true })
   number.style.width = 70
+  fields.add({ type = "empty-widget" })
   for _, field in ipairs(FIELDS) do
     fields.add({ type = "label", caption = { "logistic-wifi.area-" .. string.gsub(field, "_", "-") } })
     local box = fields.add({
-      type = "textfield", name = "lw_" .. field, text = tostring(zone.area[field]),
+      type = "textfield", name = "lw_" .. field, text = tostring(zone.manual[field]),
       numeric = true, allow_decimal = false, allow_negative = field == "shift_x" or field == "shift_y",
     })
     box.style.width = 70
+    fields.add({ type = "label", name = "lw_signal_" .. field, tooltip = { "logistic-wifi.signal-tooltip" } })
   end
   frame.add({ type = "label", name = "lw_size" })
   frame.add({ type = "button", name = "lw_apply", caption = { "logistic-wifi.area-apply" }, style = "confirm_button_without_tooltip" })
@@ -124,9 +145,23 @@ function M.on_opened(event)
     type = "checkbox", name = "lw_refill", state = zone.refill == true,
     caption = { "logistic-wifi.refill" }, tooltip = { "logistic-wifi.refill-tooltip" },
   })
+  show_signals(frame, zone)
   show_outside(frame, zone)
   refresh(event.player_index, frame, zone)
   badges.refresh(player)
+end
+
+--- Signály vysílače se změnily: přepíše otevřené panely; co má hráč rozepsané v polích, zůstane.
+--- @param zone WifiZone
+function M.on_signals(zone)
+  for _, player in pairs(game.connected_players) do
+    local frame, opened = current(player)
+    if frame and opened == zone then
+      show_signals(frame, zone)
+      show_outside(frame, zone)
+      refresh(player.index, frame, zone)
+    end
+  end
 end
 
 --- Zavření vysílače: uklidí panel i obrys.

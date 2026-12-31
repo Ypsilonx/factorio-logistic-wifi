@@ -1,6 +1,10 @@
 --- Příkazy z obvodové sítě: jednou za sekundu přečte dráty vysílače a předá požadavky dál.
+local area = require("scripts.area")
+local area_gui = require("scripts.area_gui")
+local badges = require("scripts.badges")
 local robots = require("scripts.robots")
 local supply = require("scripts.supply")
+local zones = require("scripts.zones")
 
 local M = {}
 
@@ -10,15 +14,24 @@ local SLOTS = 10
 
 local ROBOT_TYPES = { ["logistic-robot"] = true, ["construction-robot"] = true }
 
---- Požadované počty robotů ze signálů na červeném i zeleném drátu.
+-- Jméno signálu → rozměr oblasti, který řídí
+local AREA_SIGNALS = {}
+for _, field in ipairs(area.FIELDS) do AREA_SIGNALS[area.signal_name(field)] = field end
+
+--- Přečte požadavky ze signálů na červeném i zeleném drátu.
 --- @param entity LuaEntity vysílač
---- @return table<string, { name: string, quality: string, count: integer }>
-local function wanted_robots(entity)
-  local wanted = {}
+--- @return table<string, { name: string, quality: string, count: integer }> wanted počty robotů
+--- @return table shape rozměry oblasti, jen ty řízené signálem
+local function read(entity)
+  local wanted, shape = {}, {}
   local ids = defines.wire_connector_id
   for _, entry in pairs(entity.get_signals(ids.circuit_red, ids.circuit_green) or {}) do
     local signal = entry.signal
-    if entry.count > 0 and (signal.type == nil or signal.type == "item") then
+    local field = signal.type == "virtual" and AREA_SIGNALS[signal.name]
+    if field then
+      -- Stejný signál může přijít ve víc kvalitách, ty se sčítají.
+      shape[field] = (shape[field] or 0) + entry.count
+    elseif entry.count > 0 and (signal.type == nil or signal.type == "item") then
       local item = prototypes.item[signal.name]
       local robot = item and item.place_result
       if robot and ROBOT_TYPES[robot.type] then
@@ -27,7 +40,7 @@ local function wanted_robots(entity)
       end
     end
   end
-  return wanted
+  return wanted, shape
 end
 
 --- Zpracuje skupinu zón, která je v tomto kroku na řadě.
@@ -36,8 +49,16 @@ function M.on_step(tick)
   local slot = (tick / M.STEP) % SLOTS
   for unit_number, zone in pairs(storage.zones) do
     if unit_number % SLOTS == slot and zone.entity.valid then
-      robots.update(zone, wanted_robots(zone.entity))
-      supply.update(zone)
+      local wanted, shape = read(zone.entity)
+      local signals_changed, area_changed = zones.set_area_signals(zone, shape)
+      if signals_changed or area_changed then area_gui.on_signals(zone) end
+      if area_changed then
+        -- Síť se po výměně dílků teprve skládá; roboti a zásoby se spočítají až v dalším kole.
+        badges.refresh_all()
+      else
+        robots.update(zone, wanted)
+        supply.update(zone)
+      end
     end
   end
 end

@@ -15,7 +15,8 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 - `logistic-wifi/control.lua` – převzatá runtime logika: přepínání kanálů, synchronizace bonusů, události
 - `logistic-wifi/control/` – `channels` (jména forces)
 - `logistic-wifi/data.lua`, `settings.lua` – výzkum, nástroj na přepínání, nastavení
-- `logistic-wifi/prototypes/` – `transmitter` (vysílač), `transmitter_sprites` (generuje Blender skript, needitovat), `tips`
+- `logistic-wifi/prototypes/` – `transmitter` (vysílač), `transmitter_sprites` (generuje Blender skript, needitovat), `signals`
+  (signály oblasti, ikony kreslí `tools/signal_icons.py`), `tips`
 - `logistic-wifi/scripts/zones.lua` – evidence vysílačů a přidělování sítí; nová runtime logika patří do `scripts/`
 - `logistic-wifi/scripts/area.lua` – výpočet oblasti (čistá logika), `area_gui.lua` – panel a obrys, `prototypes/area_cell.lua` – dílky
 - `logistic-wifi/scripts/commands.lua` – čtení signálů po skupinách zón, `robots.lua` – půjčování a vracení robotů

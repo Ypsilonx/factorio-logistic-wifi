@@ -15,6 +15,36 @@ M.DEFAULT_SIDE = 32  -- strana oblasti nově postaveného vysílače
 --- @field shift_x integer posun oblasti vůči vysílači, 0 = vysílač uprostřed
 --- @field shift_y integer
 
+--- Rozměry oblasti; stejně se jmenují pole panelu a (s pomlčkou místo podtržítka) signály.
+M.FIELDS = { "width", "height", "shift_x", "shift_y" }
+
+--- Signál, který řídí daný rozměr.
+--- @param field string jedno z FIELDS
+--- @return string
+function M.signal_name(field) return "logistic-wifi-" .. string.gsub(field, "_", "-") end
+
+--- Jsou oblasti stejné? Porovnává i neúplné tabulky ze signálů, nil = prázdná.
+--- @param a table|nil
+--- @param b table|nil
+--- @return boolean
+function M.equal(a, b)
+  a, b = a or {}, b or {}
+  for _, field in ipairs(M.FIELDS) do
+    if a[field] ~= b[field] then return false end
+  end
+  return true
+end
+
+--- Přepíše ruční rozměry těmi, které přišly signálem. Výsledek je potřeba ještě zkontrolovat přes normalize.
+--- @param manual WifiArea
+--- @param signals table|nil rozměry ze signálů, chybějící platí ruční
+--- @return WifiArea
+function M.merge(manual, signals)
+  local result = {}
+  for _, field in ipairs(M.FIELDS) do result[field] = signals and signals[field] or manual[field] end
+  return result
+end
+
 --- Omezí posun v jedné ose tak, aby vysílač zůstal uvnitř oblasti.
 local function clamp_shift(shift, size)
   local half = math.floor(size / 2)

@@ -36,6 +36,16 @@ Ovladač je v liště zkratek. S ním v ruce jsou vidět všechny oblasti a čí
 - Číslo vysílače se mění v jeho okně a jeho bedny a nabíječky se přečíslují s ním. Nula ani cizí číslo nejde zadat.
 - Bedna mimo oblast svého vysílače čeká; vysílač ukáže, kolik jich je.
 
+## Oblast řízená signály
+
+Oblast se nastavuje v okně vysílače, nebo ji řídí obvodová síť čtyřmi signály: **šířka, výška, posun doprava, posun dolů**
+(záporný posun = doleva a nahoru). Vysílač je čte jednou za sekundu.
+
+- Signál má přednost před ručním číslem, a to pro každý rozměr zvlášť. Po jeho zrušení se vrátí ruční hodnota.
+- Hodnota 0 je totéž co žádný signál. Kdo chce signálem vracet posun na nulu, nechá ruční posun na 0.
+- Když signály zadají neplatnou oblast (moc velkou nebo malou), platí dál ta předchozí a okno vysílače to ohlásí.
+- Blueprint si pamatuje ruční nastavení, ne hodnoty ze signálů.
+
 ## Blueprinty
 
 - Vložený vysílač dostane **nové volné číslo** a bedny a nabíječky ze stejného blueprintu ho převezmou. Přenese se

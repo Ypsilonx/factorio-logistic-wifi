@@ -1,4 +1,5 @@
 --- Nastavitelná oblast vysílače: obsluha uvnitř a za hranou, zmenšení a úklid dílků.
+local field = require("field")
 local NAME = "logistic-wifi-transmitter"
 
 --- Zavolá rozhraní modu.
@@ -26,7 +27,54 @@ local function wide_transmitter(ctx)
   return entity
 end
 
+--- Pošle vysílači signály oblasti; prázdná tabulka = žádný signál.
+local function send(ctx, values)
+  local section = ctx.combinator.get_control_behavior().get_section(1)
+  for i, name in ipairs({ "width", "height", "shift-x", "shift-y" }) do
+    if values[name] then
+      section.set_slot(i, { value = { type = "virtual", name = "logistic-wifi-" .. name, quality = "normal", comparator = "=" }, min = values[name] })
+    else
+      section.clear_slot(i)
+    end
+  end
+end
+
+--- Ověří platnou oblast vysílače i to, že na ní opravdu stojí dílky.
+local function expect_area(ctx, what, expected)
+  local a = call("get_area", ctx.tx)
+  local text = table.concat({ a.width, a.height, a.shift_x, a.shift_y }, " ")
+  if text ~= expected then error(what .. ": oblast " .. text .. ", čekáno " .. expected) end
+  local p, left, right, top, bottom = ctx.tx.position, math.huge, -math.huge, math.huge, -math.huge
+  for _, cell in pairs(ctx.surface.find_entities_filtered({ type = "roboport", force = ctx.tx.force })) do
+    local radius = cell.name ~= NAME and cell.logistic_cell.logistic_radius
+    if radius then
+      left, right = math.min(left, cell.position.x - radius), math.max(right, cell.position.x + radius)
+      top, bottom = math.min(top, cell.position.y - radius), math.max(bottom, cell.position.y + radius)
+    end
+  end
+  local x, y = p.x - math.floor(a.width / 2) + a.shift_x, p.y - math.floor(a.height / 2) + a.shift_y
+  if left ~= x or right ~= x + a.width or top ~= y or bottom ~= y + a.height then error(what .. ": dílky nesedí s oblastí") end
+end
+
 return {
+  {
+    name = "signály řídí oblast, neplatné nechají poslední platnou a po zrušení se vrátí ruční (i přes uložení hry)",
+    setup = function(ctx)
+      field.scene(ctx, "lw-area-signals")
+      call("set_area", ctx.tx, { width = 12, height = 8, shift_x = 2, shift_y = 0 })
+      send(ctx, { width = 20, ["shift-x"] = -3 })
+    end,
+    steps = {
+      { ticks = 75, run = function(ctx) expect_area(ctx, "šířka a posun", "20 8 -3 0"); send(ctx, { width = 2, height = 10 }) end },
+      { ticks = 75, run = function(ctx)
+        expect_area(ctx, "neplatný signál", "20 8 -3 0")
+        call("set_area", ctx.tx, { width = 14, height = 6, shift_x = 1, shift_y = 0 })
+        send(ctx, { height = 10, ["shift-y"] = 2 })
+      end },
+      { ticks = 600, run = function(ctx) expect_area(ctx, "výška a posun dolů", "14 10 1 2"); send(ctx, {}) end },
+      { ticks = 75, run = function(ctx) expect_area(ctx, "po zrušení", "14 6 1 0") end },
+    },
+  },
   {
     name = "oblast 20 × 5 obslouží bednu uvnitř a ne za hranou",
     setup = function(ctx)

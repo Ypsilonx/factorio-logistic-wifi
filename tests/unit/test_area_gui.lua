@@ -10,7 +10,7 @@ local element = require("fake_gui").element
 local function world()
   local outlines = {}
   local entity = { valid = true, name = "logistic-wifi-transmitter", position = { x = 0, y = 0 }, surface = "s" }
-  local zone = { entity = entity, area = area.default(1024), number = 1 }
+  local zone = { entity = entity, area = area.default(1024), manual = area.default(1024), number = 1 }
   _G.defines = { gui_type = { entity = 1 }, relative_gui_type = { roboport_gui = 1 }, relative_gui_position = { right = 1 } }
   _G.storage = { channelLimit = 30 }
   _G.rendering = { draw_rectangle = function(spec)
@@ -20,7 +20,7 @@ local function world()
     return object
   end }
   local player = { index = 1, gui = { relative = element({ type = "root" }) }, opened = entity, opened_gui_type = 1, selected = nil }
-  _G.game = { get_player = function() return player end }
+  _G.game = { get_player = function() return player end, connected_players = { player } }
   package.loaded["scripts.zones"] = {
     TRANSMITTER = entity.name,
     max_area = function() return 1024 end,
@@ -28,7 +28,7 @@ local function world()
     set_area = function(z, wanted)
       local shape, problem = area.normalize(wanted, 1024)
       if not shape then return problem end
-      z.area = shape
+      z.area, z.manual = shape, shape
       return nil, 2
     end,
     number = function() return zone.number end,
@@ -80,6 +80,23 @@ return {
       gui.on_confirmed({ player_index = 1, element = frame.lw_fields.lw_width })
       A.eq(zone.area.width, 32, "oblast beze změny")
     end
+  end },
+  { "signál má v panelu přednost, ruční hodnoty zůstanou a neplatný signál se ohlásí", function()
+    local gui, player, zone, outlines = world()
+    local frame = player.gui.relative.lw_area_frame
+    zone.area_signals = { width = 10 }
+    gui.on_signals(zone)
+    local last = outlines[#outlines]
+    A.eq(last.right_bottom[1] - last.left_top[1], 10, "šířka obrysu podle signálu")
+    A.eq(frame.lw_size.caption[2], 320, "obsah podle signálu")
+    A.eq(frame.lw_fields.lw_signal_width.caption, "[virtual-signal=logistic-wifi-width] 10", "hodnota signálu")
+    A.eq(frame.lw_fields.lw_width.text, "32", "ruční šířka")
+    zone.area_signals = { width = -4 }
+    gui.on_signals(zone)
+    A.eq(frame.lw_status.caption[1], "logistic-wifi.signal-invalid", "hlášení")
+    A.eq(frame.lw_apply.enabled, true, "ruční nastavení jde použít i při neplatném signálu")
+    last = outlines[#outlines]
+    A.eq(last.right_bottom[1] - last.left_top[1], 32, "obrys platné oblasti")
   end },
   { "obsazené číslo nejde použít, volné ano, doplňování se přepne hned", function()
     local gui, player, zone = world()

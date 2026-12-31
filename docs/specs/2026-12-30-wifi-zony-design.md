@@ -29,6 +29,7 @@ a zpět a zapne nebo vypne stavění a bourání jen v té zóně.
 | Signál | Účinek |
 |---|---|
 | logistický / stavební robot = N | v zóně má být N robotů (nejméně počet stálých); volní přiletí z hlavního pole, nečinní nad počet odletí |
+| šířka, výška, posun doprava, posun dolů = N | přepíše daný rozměr oblasti; bez signálu (i při 0) platí ruční hodnota, neplatná kombinace nechá poslední platnou oblast |
 | „Stavět“ = priorita (> 0) | zóna převezme duchy ve svém dosahu; v překryvu vyhrává vyšší priorita |
 | „Bourat“ = priorita (> 0) | totéž pro označené bourání |
 
@@ -83,4 +84,4 @@ Osobní logistika v zónách, vesmírné platformy, příkazy jednotlivým robot
 
 ## Otevřené otázky
 
-1. Stačí uvedené tři příkazy? (doporučeno: ano)
+1. Stačí uvedené příkazy? (doporučeno: ano)

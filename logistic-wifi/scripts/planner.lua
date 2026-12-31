@@ -101,7 +101,8 @@ function M.on_cancelled(event)
   local home = entity.unit_number and jobs.homes()[entity.unit_number]
   if not home then return end
   storage.homes[entity.unit_number] = nil
-  local number, base_name = home.number, channels.parse_force_name(entity.force.name)
+  -- Číslo mohlo mezitím zaniknout snížením limitu sítí.
+  local number, base_name = home.number < storage.channelLimit and home.number or 0, channels.parse_force_name(entity.force.name)
   if entity.name == zones.TRANSMITTER and (zones.find(base_name, number) or zones.is_reserved(base_name, number)) then
     number = zones.free_channel(base_name) or 0
   end

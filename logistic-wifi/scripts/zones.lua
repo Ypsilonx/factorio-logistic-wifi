@@ -16,6 +16,7 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 
 --- @class WifiZone
 --- @field entity LuaEntity vysílač
+--- @field slot integer pořadí, podle kterého se práce vysílačů rozkládá do různých ticků (scripts/commands.lua)
 --- @field area WifiArea platná oblast, podle které stojí dílky
 --- @field manual WifiArea oblast nastavená hráčem; platí pro rozměry, které neřídí signál
 --- @field area_signals table|nil rozměry naposledy přečtené ze signálů (klíče jako WifiArea)
@@ -282,6 +283,11 @@ end
 
 --- Doplní údaje, které zóně chybějí (nový vysílač nebo uložená hra ze starší verze).
 local function complete(zone)
+  if not zone.slot then
+    -- Ne unit_number: u pravidelně stavěných vysílačů má stejný zbytek po dělení a všechny by běžely v jednom ticku.
+    storage.next_slot = (storage.next_slot or 0) + 1
+    zone.slot = storage.next_slot
+  end
   zone.manual = zone.manual or zone.area
   zone.borrowed = zone.borrowed or {}
   zone.incoming = zone.incoming or {}

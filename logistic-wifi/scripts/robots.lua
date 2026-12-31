@@ -117,6 +117,9 @@ end
 function M.lend(zone, name, quality, count)
   local field = field_network(zone.entity)
   if not field then return 0 end
+  -- Bez volných robotů by se každou sekundu marně procházely všechny roboporty pole.
+  local logistic = prototypes.entity[name].type == "logistic-robot"
+  if (logistic and field.available_logistic_robots or not logistic and field.available_construction_robots) == 0 then return 0 end
   count = math.min(count, MAX_PER_STEP)
   local origin, ports = zone.entity.position, {}
   for _, cell in pairs(field.cells) do

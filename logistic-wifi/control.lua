@@ -94,9 +94,8 @@ local function syncChannelLimit()
     local currentLimit = storage.channelLimit
     local newLimit = settings.global["logiNetChannelLimit"].value;
     
-    if (currentLimit ~= newLimit) then
-        game.print("[Logistic Network Channels] Channel limit changing from "..tostring(currentLimit).." to "..
-            tostring(newLimit));
+    if currentLimit and currentLimit ~= newLimit then
+        game.print({"logistic-wifi.limit-changed", currentLimit, newLimit})
     end
         
     if currentLimit and currentLimit > newLimit then
@@ -110,8 +109,7 @@ local function syncChannelLimit()
         end
         
         if mergedForceCount > 0 then
-            game.print("[Logistic Network Channels] Warning!  Channel limit has been reduced, "..mergedForceCount..
-                " channels above the new limit have been merged into the default channel.")
+            game.print({"logistic-wifi.limit-merged", mergedForceCount})
         end
     end
     
@@ -232,6 +230,13 @@ script.on_event(defines.events.on_runtime_mod_setting_changed,
         end
     end
 )
+
+-- Snížení limitu: hra spojí zrušené sítě s polem až po události nastavení, vysílače a mapa se srovnají tady.
+script.on_event(defines.events.on_forces_merged, function()
+    for _, zone in pairs(storage.zones) do
+        if zone.entity.valid then zones.on_channel_changed(zone.entity) end
+    end
+end)
 
 script.on_event(defines.events.on_entity_settings_pasted,
     function(event)

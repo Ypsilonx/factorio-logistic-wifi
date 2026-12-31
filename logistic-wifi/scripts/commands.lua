@@ -94,8 +94,8 @@ end
 --- @param tick integer
 function M.on_step(tick)
   local slot = (tick / M.STEP) % SLOTS
-  for unit_number, zone in pairs(storage.zones) do
-    if unit_number % SLOTS == slot and zone.entity.valid then
+  for _, zone in pairs(storage.zones) do
+    if zone.slot % SLOTS == slot and zone.entity.valid then
       local wanted, shape, priorities = read(zone.entity)
       local signals_changed, area_changed = zones.set_area_signals(zone, shape)
       if signals_changed or area_changed then area_gui.on_signals(zone) end

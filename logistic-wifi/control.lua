@@ -334,6 +334,14 @@ remote.add_interface("logistic-wifi", {
     --- @param number integer
     --- @return string|nil problem invalid | taken
     renumber = function(entity, number) return zones.renumber(zones.get(entity), number) end,
+    --- Pojmenuje Wi-Fi; nil jméno smaže.
+    --- @param entity LuaEntity
+    --- @param name string|nil
+    set_name = function(entity, name) zones.get(entity).name = name end,
+    --- Vrátí jméno Wi-Fi.
+    --- @param entity LuaEntity
+    --- @return string|nil
+    get_name = function(entity) return zones.get(entity).name end,
     --- Zapne nebo vypne doplňování Wi-Fi z pole.
     --- @param entity LuaEntity
     --- @param enabled boolean

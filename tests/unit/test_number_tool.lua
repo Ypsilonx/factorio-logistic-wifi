@@ -17,6 +17,8 @@ local function world()
     number = function(entity) return entity.number end,
     is_assignable = function(entity) return entity.name == "chest" end,
     find = function(base, number) return base == "player" and number == 3 and {} or nil end,
+    get = function(entity) return entity end,
+    title = function() return "3 Ocel" end,
     assign = function(entities, number) log.count, log.number = #entities, number return #entities, 0 end,
   }
   package.loaded["scripts.number_tool"] = nil

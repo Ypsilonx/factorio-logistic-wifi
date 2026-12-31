@@ -35,13 +35,15 @@ end
 --- Přiřadí bedny a ohlásí výsledek.
 local function assign(player, entities, number)
   local changed, outside = zones.assign(entities, number)
+  local zone = zones.find(channels.parse_force_name(player.force.name), number)
+  local title = zone and zones.title(zone) or number
   badges.refresh_all()
   if number == 0 then
     say(player, { "logistic-wifi.assigned-field", changed })
   elseif outside > 0 then
-    say(player, { "logistic-wifi.assigned-outside", number, changed, outside })
+    say(player, { "logistic-wifi.assigned-outside", title, changed, outside })
   else
-    say(player, { "logistic-wifi.assigned", number, changed })
+    say(player, { "logistic-wifi.assigned", title, changed })
   end
 end
 
@@ -109,7 +111,7 @@ function M.on_selected_area(event)
   if #chests == 0 then
     if transmitter then
       state.number = zones.number(transmitter)
-      say(player, { "logistic-wifi.number-taken-over", state.number })
+      say(player, { "logistic-wifi.number-taken-over", zones.title(zones.get(transmitter)) })
     end
   elseif state.number and (state.number == 0 or zones.find(channels.parse_force_name(player.force.name), state.number)) then
     assign(player, chests, state.number)

@@ -33,7 +33,12 @@ Ovladač je v liště zkratek. S ním v ruce jsou vidět všechny oblasti a čí
 - **Klik na bednu nebo tažení přes víc beden** otevře kalkulačku; číslo se potvrdí Enterem. Neexistující Wi-Fi nejde zadat.
 - **Klik na vysílač** převezme jeho číslo, další bedny stačí jen klikat. Platí do odložení ovladače.
 - **Pravé tlačítko** vrátí bednu poli. **Shift + klik** otevře kalkulačku i s převzatým číslem.
-- Číslo vysílače se mění v jeho okně a jeho bedny a nabíječky se přečíslují s ním. Nula ani cizí číslo nejde zadat.
+- Číslo vysílače se mění v jeho okně po kliknutí na tužku a jeho bedny a nabíječky se přečíslují s ním. Nula ani cizí
+  číslo nejde zadat.
+- **Ručně přestavěný vysílač** dostane nejspíš nové číslo. Stačí mu vrátit původní a bedny se připojí samy, nebo je
+  přiřadit znovu ovladačem. U blueprintu s bednami není potřeba nic.
+- Wi-Fi jde v okně vysílače **pojmenovat** (třeba „Zpracování oceli“, i s ikonou). Jméno je jen popisek a ukazuje se
+  u vysílače a v hláškách ovladače.
 - Bedna mimo oblast svého vysílače čeká; vysílač ukáže, kolik jich je.
 
 ## Oblast řízená signály
@@ -49,7 +54,7 @@ Oblast se nastavuje v okně vysílače, nebo ji řídí obvodová síť čtyřmi
 ## Blueprinty
 
 - Vložený vysílač dostane **nové volné číslo** a bedny a nabíječky ze stejného blueprintu ho převezmou. Přenese se
-  i oblast a volba „Doplňovat z pole“. Otočený nebo převrácený blueprint otočí i oblast (pozná se podle beden s číslem).
+  i jméno, oblast a volba „Doplňovat z pole“. Otočený nebo převrácený blueprint otočí i oblast (pozná se podle beden s číslem).
 - Bedna zkopírovaná bez vysílače si číslo nechá, jen když ji vložíš do oblasti téhož vysílače. Jinde patří poli.
 - Budova zničená nepřítelem si po přestavbě roboty číslo nechá.
 

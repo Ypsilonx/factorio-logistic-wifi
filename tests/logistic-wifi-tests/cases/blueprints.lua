@@ -10,7 +10,7 @@ local function paste(ctx, x, direction)
   inventory[1].set_stack("blueprint")
   inventory[1].set_blueprint_entities({
     { entity_number = 1, name = "logistic-wifi-transmitter", position = { 0, 0 },
-      tags = { lw = { number = 1, own = true, refill = true, area = { width = 20, height = 6, shift_x = 0, shift_y = 0 } } } },
+      tags = { lw = { number = 1, own = true, refill = true, name = "Ocel", area = { width = 20, height = 6, shift_x = 0, shift_y = 0 } } } },
     { entity_number = 2, name = "requester-chest", position = { 4.5, 0.5 }, tags = { lw = { number = 1, own = true, offset = { 4.5, 0.5 } } } },
   })
   inventory[1].build_blueprint({ surface = ctx.surface, force = "player", position = { x, 20 }, direction = direction, raise_built = true })
@@ -44,6 +44,7 @@ return {
         local number, shape, mine = call("get_channel", tx), call("get_area", tx), 0
         if number == 0 or seen[number] then error("číslo " .. number .. " není nové") end
         seen[number] = true
+        if call("get_name", tx) ~= "Ocel" then error("jméno se nepřeneslo") end
         local want = tx.position.x < 15 and "20x6" or "6x20"
         if shape.width .. "x" .. shape.height ~= want then error("oblast " .. shape.width .. "x" .. shape.height .. ", čekáno " .. want) end
         for _, chest in pairs(built["requester-chest"]) do
@@ -66,6 +67,7 @@ return {
     end }, { ticks = 5, run = function(ctx)
       local built = revive(ctx)
       if #built["requester-chest"] ~= 1 or #built["logistic-wifi-transmitter"] ~= 1 then error("chybí duch zničené budovy") end
+      if call("get_name", built["logistic-wifi-transmitter"][1]) ~= "Ocel" then error("jméno nepřežilo přestavbu") end
       for _, entity in pairs({ built["requester-chest"][1], built["logistic-wifi-transmitter"][1] }) do
         if call("get_channel", entity) ~= ctx.number then error(entity.name .. " má po přestavbě číslo " .. call("get_channel", entity)) end
       end

@@ -11,6 +11,7 @@ Date: 2026-12-30
     - A Wi-Fi network is closed by default. Turn on "Refill from the main field" to let the transmitter order what its chests are missing.
     - Every transmitter has a number, the main field is always 0. Hovering a transmitter or its chest shows the number.
     - Wi-Fi remote: click chests and enter a number, or click a transmitter first to pick up its number. Right click returns chests to the main field.
+    - A Wi-Fi can have a name with icons, shown at its transmitter and in the messages of the remote.
     - Changing the number of a transmitter also changes its chests and chargers.
     - Blueprints and copy-paste keep the Wi-Fi settings. A pasted transmitter gets a new number and its chests follow it.
     - Every Wi-Fi has its own color. Hovering a transmitter or its chest fills the area and frames the buildings of that Wi-Fi.

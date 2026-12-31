@@ -1,4 +1,4 @@
---- Panel vysílače vedle jeho okna (číslo, oblast, doplňování z pole) a zvýraznění oblasti na mapě hry.
+--- Panel vysílače vedle jeho okna (jméno, číslo, oblast, doplňování z pole) a zvýraznění oblasti na mapě hry.
 --- Nativní okno zůstává (vkládají se v něm roboti), panel je k němu jen ukotvený.
 local area = require("scripts.area")
 local badges = require("scripts.badges")
@@ -9,6 +9,7 @@ local M = {}
 
 local FRAME = "lw_area_frame"
 local FIELDS = area.FIELDS
+local NAME_WIDTH = 160 -- laditelná šířka pole se jménem v pixelech
 
 --- Smaže oblast nakreslenou panelem.
 local function clear_outline(player_index)
@@ -89,6 +90,18 @@ local function current(player)
   if frame and zone then return frame, zone end
 end
 
+--- Odemkne nebo zamkne číslo. Zamčené je jen text, ať ho hráč nepřepíše omylem; odemčené doplní vysvětlení o bednách.
+local function set_number_editing(frame, zone, editing)
+  local fields, number = frame.lw_fields, tostring(zones.number(zone.entity))
+  fields.lw_number.text, fields.lw_number_text.caption = number, number
+  fields.lw_number.visible, fields.lw_number_text.visible = editing, not editing
+  frame.lw_number_hint.visible = editing
+  if editing then
+    fields.lw_number.focus()
+    fields.lw_number.select_all()
+  end
+end
+
 --- Ukáže, kolik beden zůstalo mimo oblast.
 local function show_outside(frame, zone)
   local outside = zones.outside(zone)
@@ -102,6 +115,7 @@ local function apply(player, frame, zone)
   if not zones.set_area(zone, wanted) then
     write_fields(frame, zone.manual)
     zones.renumber(zone, number)
+    set_number_editing(frame, zone, false)
     badges.refresh_all()
   end
   refresh(player.index, frame, zone)
@@ -118,11 +132,20 @@ function M.on_opened(event)
     type = "frame", name = FRAME, direction = "vertical", caption = { "logistic-wifi.panel-title" },
     anchor = { gui = defines.relative_gui_type.roboport_gui, position = defines.relative_gui_position.right, names = { zones.TRANSMITTER } },
   })
+  local name_row = frame.add({ type = "flow", name = "lw_name_row", direction = "horizontal" })
+  name_row.style.vertical_align = "center"
+  name_row.add({ type = "label", caption = { "logistic-wifi.name" }, tooltip = { "logistic-wifi.name-tooltip" } })
+  local name = name_row.add({ type = "textfield", name = "lw_name", text = zone.name or "", icon_selector = true })
+  name.style.width = NAME_WIDTH
   local fields = frame.add({ type = "table", name = "lw_fields", column_count = 3 })
   fields.add({ type = "label", caption = { "logistic-wifi.number" }, tooltip = { "logistic-wifi.number-tooltip" } })
-  local number = fields.add({ type = "textfield", name = "lw_number", text = tostring(zones.number(zone.entity)), numeric = true })
+  local number = fields.add({ type = "textfield", name = "lw_number", text = "", numeric = true })
   number.style.width = 70
-  fields.add({ type = "empty-widget" })
+  fields.add({ type = "label", name = "lw_number_text" })
+  fields.add({
+    type = "sprite-button", name = "lw_number_edit", sprite = "utility/rename_icon", style = "mini_button_aligned_to_text_vertically_when_centered",
+    tooltip = { "logistic-wifi.number-edit-tooltip" },
+  })
   for _, field in ipairs(FIELDS) do
     fields.add({ type = "label", caption = { "logistic-wifi.area-" .. string.gsub(field, "_", "-") } })
     local box = fields.add({
@@ -132,6 +155,10 @@ function M.on_opened(event)
     box.style.width = 70
     fields.add({ type = "label", name = "lw_signal_" .. field, tooltip = { "logistic-wifi.signal-tooltip" } })
   end
+  local hint = frame.add({ type = "label", name = "lw_number_hint", caption = { "logistic-wifi.number-hint" } })
+  hint.style.single_line = false
+  hint.style.maximal_width = 220
+  set_number_editing(frame, zone, false)
   frame.add({ type = "label", name = "lw_size" })
   frame.add({ type = "button", name = "lw_apply", caption = { "logistic-wifi.area-apply" }, style = "confirm_button_without_tooltip" })
   local status = frame.add({ type = "label", name = "lw_status" })
@@ -174,10 +201,14 @@ function M.on_closed(event)
   badges.refresh(player)
 end
 
---- Psaní do polí: průběžný obsah a obrys.
+--- Psaní do polí: jméno platí hned, u čísel se přepočítá obsah a obrys.
 function M.on_text_changed(event)
   local frame, zone = current(game.get_player(event.player_index))
-  if frame and event.element.parent == frame.lw_fields then refresh(event.player_index, frame, zone) end
+  if not frame then return end
+  if event.element.name == "lw_name" then
+    zone.name = event.element.text ~= "" and event.element.text or nil
+    badges.refresh_all()
+  elseif event.element.parent == frame.lw_fields then refresh(event.player_index, frame, zone) end
 end
 
 --- Potvrzení pole klávesou Enter.
@@ -187,12 +218,16 @@ function M.on_confirmed(event)
   if frame and event.element.parent == frame.lw_fields then apply(player, frame, zone) end
 end
 
---- Klik na tlačítko „Použít“.
+--- Klik na „Použít“ nebo na tužku u čísla; druhý klik na tužku úpravu čísla zruší.
 function M.on_click(event)
-  if event.element.name ~= "lw_apply" then return end
+  local name = event.element.name
+  if name ~= "lw_apply" and name ~= "lw_number_edit" then return end
   local player = game.get_player(event.player_index)
   local frame, zone = current(player)
-  if frame then apply(player, frame, zone) end
+  if not frame then return end
+  if name == "lw_apply" then return apply(player, frame, zone) end
+  set_number_editing(frame, zone, not frame.lw_number_hint.visible)
+  refresh(player.index, frame, zone)
 end
 
 --- Přepnutí volby „Doplňovat z pole“ platí hned.

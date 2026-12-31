@@ -35,6 +35,8 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Oblast řízená signály šířka, výška, posun doprava, posun dolů (`prototypes/signals.lua`, čte `scripts/commands.lua`). Signál má
   přednost před ručním nastavením (`zone.manual`), neplatná kombinace nechá poslední platnou oblast. Panel ukazuje ikonu
   a hodnotu signálu. Ověřeno testy (vanilla i Space Age) a snímky ze hry.
+- Jméno Wi-Fi (`zone.name`, i s ikonami): zadává se v panelu, ukazuje se u vysílače a v hláškách ovladače, cestuje v blueprintu.
+  Číslo je v panelu zamčené, odemkne ho tužka i s vysvětlením, jak po ruční přestavbě připojit bedny. Ověřeno testy.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
@@ -51,7 +53,7 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
 - Žluté čáry z vysílače do roboportů pole znamenají, že vysílač je v síti 0 (hlavní pole). Příčina opravena: převzatý
   panel při zavření zapisoval neaktuální číslo sítě (přechod z roboportu rovnou na vysílač), viz `on_gui_opened`.
 - Čáry jdou vyfotit jen z okna hry se skutečným kurzorem; `take_screenshot` je nekreslí.
-- Popisky (jména) sítí zůstaly v uložených hrách (`storage.channel_labels`), ale okno pro ně teď není; vrátit v tasku 6.
+- Popisky sítí z původního modu zůstaly v uložených hrách (`storage.channel_labels`), do jmen Wi-Fi se zatím nepřevádějí.
 - Na české klávesnici horní řada kláves nepíše číslice; v kalkulačce pomůže numerická klávesnice nebo tlačítka.
 - Signál s hodnotou 0 hra neposílá, nulový posun signálem proto znamená „platí ruční hodnota“. Patří do nápovědy.
 - Otočený blueprint bez očíslovaných beden nechá oblast neotočenou, protože otočení není z čeho poznat.

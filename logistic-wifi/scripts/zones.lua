@@ -25,6 +25,7 @@ M.MAX_AREA_SETTING = "logistic-wifi-max-area"
 --- @field surface LuaSurface
 --- @field stores table<string, LuaEntity> skryté bedny intake, outlet a back (scripts/supply.lua)
 --- @field request_signature string|nil naposledy zapsaná objednávka
+--- @field name string|nil jméno od hráče (smí obsahovat rich text), jen popisek; síť určuje číslo
 --- @field refill boolean|nil doplňovat z pole, co ve Wi-Fi chybí; nil = uzavřená Wi-Fi
 
 --- Přepnutí entity do sítě; dodá control.lua, kde je převzatá logika sítí.
@@ -44,6 +45,13 @@ function M.max_area() return settings.global[M.MAX_AREA_SETTING].value end
 --- @return WifiZone|nil
 function M.get(entity)
   return entity and entity.valid and entity.name == M.TRANSMITTER and storage.zones[entity.unit_number] or nil
+end
+
+--- Popisek vysílače pro hráče: číslo a případně jméno.
+--- @param zone WifiZone
+--- @return string
+function M.title(zone)
+  return M.number(zone.entity) .. (zone.name and " " .. zone.name or "")
 end
 
 --- Typy entit, kterým hráč dává číslo ovladačem (k nim ještě nabíječka).
@@ -311,10 +319,10 @@ end
 
 --- Postavený vysílač zaeviduje, dá mu vlastní síť (pokud ji ještě nemá) a postaví dílky oblasti.
 --- @param entity LuaEntity
---- @param wanted WifiArea|nil převzatá oblast, jinak výchozí
+--- @param settings { area: WifiArea|nil, refill: boolean|nil, name: string|nil }|nil převzaté nastavení, jinak výchozí
 --- @param number integer|nil číslo zamluvené duchem; když ho mezitím má jiný vysílač, dostane volné
---- @param refill boolean|nil doplňovat z pole
-function M.on_built(entity, wanted, number, refill)
+function M.on_built(entity, settings, number)
+  settings = settings or {}
   local base_name, channel = channels.parse_force_name(entity.force.name)
   if not channel then
     channel = number and number > 0 and number < storage.channelLimit and not M.find(base_name, number) and number or M.free_channel(base_name)
@@ -325,8 +333,8 @@ function M.on_built(entity, wanted, number, refill)
     end
   end
   local zone = {
-    entity = entity, cells = {}, refill = refill,
-    area = wanted and area.normalize(wanted, M.max_area()) or area.default(M.max_area()),
+    entity = entity, cells = {}, refill = settings.refill, name = settings.name,
+    area = settings.area and area.normalize(settings.area, M.max_area()) or area.default(M.max_area()),
   }
   complete(zone)
   storage.zones[entity.unit_number] = zone
@@ -361,7 +369,7 @@ function M.on_cloned(source, destination)
     destination.destroy()
   elseif destination.name == M.TRANSMITTER then
     local original = M.get(source)
-    M.on_built(destination, original and original.manual, nil, original and original.refill)
+    M.on_built(destination, original and { area = original.manual, refill = original.refill, name = original.name })
   end
 end
 

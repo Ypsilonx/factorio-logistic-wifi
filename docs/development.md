@@ -29,6 +29,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 | Barva obrysu neplatné oblasti | `logistic-wifi/scripts/colors.lua`, `INVALID` |
 | Cena výzkumu vysílače | `logistic-wifi/prototypes/transmitter.lua`, `RESEARCH_COUNT_FACTOR` |
 | Kolik balíků jednoho předmětu se objedná najednou | `logistic-wifi/scripts/supply.lua`, `MAX_STACKS` |
+| Šířka pole se jménem Wi-Fi | `logistic-wifi/scripts/area_gui.lua`, `NAME_WIDTH` |
 | Velikost a barvy čísel u budov | `logistic-wifi/scripts/badges.lua`, `SCALE_PER_TILE`, `COLOR*` |
 | Barvy Wi-Fi a průhlednost výplně | `logistic-wifi/scripts/colors.lua`, `PALETTE`, `FILL` |
 | Tvar a cena nabíječky | `blender/lw_charger.py`, `logistic-wifi/prototypes/charger.lua` |
@@ -42,7 +43,7 @@ Factorio 2.1 (stable), Git Bash, PowerShell 7, Lua 5.3 pro jednotkové testy. Ce
 
 ## Ruční kontrola před vydáním
 
-- [ ] Panel vysílače: změna čísla (obsazené a nula neprojdou), oblast, „Doplňovat z pole“, zavření přes E i Esc.
+- [ ] Panel vysílače: jméno i s ikonou, tužka a změna čísla (obsazené a nula neprojdou), oblast, „Doplňovat z pole“, zavření přes E i Esc.
 - [ ] Panel Wi-Fi oblast: změna rozměrů a posunu, červený obrys u neplatné oblasti, Enter i tlačítko, zavření.
 - [ ] Oblast ze signálů: změna, neplatná hodnota a zrušení signálu při otevřeném panelu.
 - [ ] Wi-Fi ovladač: klik, tažení, převzetí čísla z vysílače, pravé tlačítko, čísla nad budovami a jejich úklid po odložení.

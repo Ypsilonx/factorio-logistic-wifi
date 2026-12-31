@@ -1,4 +1,4 @@
---- Zvýraznění Wi-Fi: barevná oblast, barevné rámečky jejích budov a číslo vlevo dole v rámečku.
+--- Zvýraznění Wi-Fi: barevná oblast, barevné rámečky jejích budov a číslo vlevo dole v rámečku, u vysílače i jeho jméno.
 --- Po najetí myší na vysílač nebo jeho bednu se ukáže jedna Wi-Fi, s ovladačem v ruce všechny.
 local area = require("scripts.area")
 local colors = require("scripts.colors")
@@ -61,8 +61,9 @@ local function draw(player_index, entity)
   local number, zone = zones.number(entity), zones.get(entity)
   local text, color = tostring(number), number == 0 and COLOR_FIELD or COLOR
   if zone then
+    text = zones.title(zone)
     local outside = zones.outside(zone)
-    if outside > 0 then text = { "logistic-wifi.badge-outside", number, outside } end
+    if outside > 0 then text = { "logistic-wifi.badge-outside", text, outside } end
   elseif number > 0 and not entity.logistic_network then
     color = COLOR_OUTSIDE
   end
@@ -77,7 +78,7 @@ local function draw(player_index, entity)
   badges[#badges + 1] = rendering.draw_text({
     text = text, color = color, scale = SCALE_PER_TILE * width, font = "default-game", surface = entity.surface,
     target = { entity = entity, offset = { box.left_top.x + 0.06 * width, box.right_bottom.y } },
-    vertical_alignment = "bottom", players = { player_index },
+    vertical_alignment = "bottom", use_rich_text = true, players = { player_index },
   })
 end
 

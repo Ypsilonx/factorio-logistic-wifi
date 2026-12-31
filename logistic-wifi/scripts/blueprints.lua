@@ -16,6 +16,7 @@ local TAG = "lw"
 --- @field offset number[]|nil poloha bedny vůči vysílači, podle které se pozná otočení
 --- @field area WifiArea|nil jen vysílač, ruční nastavení bez signálů
 --- @field refill boolean|nil jen vysílač
+--- @field name string|nil jen vysílač, jméno od hráče
 
 --- Jméno budovy, i když je to zatím duch.
 local function name_of(entity) return entity.type == "entity-ghost" and entity.ghost_name or entity.name end
@@ -41,10 +42,10 @@ end
 local function describe(entity)
   if entity.type == "entity-ghost" then
     local tag = ghost_tag(entity)
-    return tag and { number = tag.number, area = tag.area, refill = tag.refill }
+    return tag and { number = tag.number, area = tag.area, refill = tag.refill, name = tag.name }
   end
   local zone = zones.get(entity)
-  if zone then return { number = zones.number(entity), area = zone.manual, refill = zone.refill } end
+  if zone then return { number = zones.number(entity), area = zone.manual, refill = zone.refill, name = zone.name } end
   if zones.is_assignable(entity) and zones.number(entity) > 0 then return { number = zones.number(entity) } end
 end
 
@@ -83,7 +84,7 @@ function M.on_built(event)
   local tag = ghost and ghost_tag(entity) or not ghost and event.tags and event.tags[TAG] or nil
   local final = not ghost and tag and tag.final
   if entity.name == zones.TRANSMITTER then
-    zones.on_built(entity, tag and tag.area, final and tag.number, tag and tag.refill)
+    zones.on_built(entity, tag, final and tag.number)
   elseif final then
     zones.assign({ entity }, tag.number)
   elseif entity.name == zones.CHARGER and not tag then
@@ -126,13 +127,13 @@ local function settle_transmitter(item)
   local zone = zones.get(entity)
   if zone then
     if shape then zones.set_area(zone, shape) end
-    zone.refill = tag.refill
+    zone.refill, zone.name = tag.refill, tag.name or zone.name
     return zones.number(entity)
   end
   local base_name = channels.parse_force_name(entity.force.name)
   local number = tag.final and tag.number or zones.free_channel(base_name) or 0
   if number > 0 then zones.reserve(base_name, number, entity) end
-  set_ghost_tag(entity, { number = number, final = true, area = shape, refill = tag.refill })
+  set_ghost_tag(entity, { number = number, final = true, area = shape, refill = tag.refill, name = tag.name })
   return number
 end
 
@@ -183,7 +184,10 @@ function M.on_died(event)
   ghost.force = base_name
   local zone = storage.zones[event.unit_number]
   if is_transmitter(ghost) then zones.reserve(base_name, number, ghost) end
-  set_ghost_tag(ghost, { number = number, final = true, area = zone and zone.manual, refill = zone and zone.refill })
+  set_ghost_tag(ghost, {
+    number = number, final = true,
+    area = zone and zone.manual, refill = zone and zone.refill, name = zone and zone.name,
+  })
 end
 
 return M

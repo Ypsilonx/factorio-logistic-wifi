@@ -101,6 +101,9 @@ return {
   { "obsazené číslo nejde použít, volné ano, doplňování se přepne hned", function()
     local gui, player, zone = world()
     local frame = player.gui.relative.lw_area_frame
+    A.eq(frame.lw_fields.lw_number.visible, false, "číslo je zamčené")
+    gui.on_click({ player_index = 1, element = frame.lw_fields.lw_number_edit })
+    A.truthy(frame.lw_fields.lw_number.visible and frame.lw_number_hint.visible, "tužka odemkne číslo a ukáže vysvětlení")
     write(gui, player, "number", "5")
     A.eq(frame.lw_apply.enabled, false, "tlačítko pro obsazené číslo")
     gui.on_confirmed({ player_index = 1, element = frame.lw_fields.lw_number })
@@ -108,6 +111,7 @@ return {
     write(gui, player, "number", "7")
     gui.on_confirmed({ player_index = 1, element = frame.lw_fields.lw_number })
     A.eq(zone.number, 7, "nové číslo")
+    A.eq(frame.lw_fields.lw_number.visible, false, "číslo je po použití zase zamčené")
     gui.on_checked({ player_index = 1, element = { name = "lw_refill", state = true } })
     A.eq(zone.refill, true, "doplňování z pole")
   end },

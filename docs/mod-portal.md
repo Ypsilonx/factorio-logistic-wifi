@@ -24,7 +24,7 @@ Enjoying the mod? You can support its development:
 ## Good to know
 
 - A chest belongs to one network only. To pass items on, put an inserter between a requester chest of one network and a passive provider chest of the other.
-- Personal logistics, repairs and upgrades use the main network only.
+- Personal logistics and repairs use the main network only. Numbered chests are upgraded by the construction robots of their own network.
 
 ## Credits
 

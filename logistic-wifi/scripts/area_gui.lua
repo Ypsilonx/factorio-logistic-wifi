@@ -5,6 +5,7 @@ local badges = require("scripts.badges")
 local colors = require("scripts.colors")
 local jobs = require("scripts.jobs")
 local supply = require("scripts.supply")
+local upgrades = require("scripts.upgrades")
 local zones = require("scripts.zones")
 
 local M = {}
@@ -128,6 +129,7 @@ local function show_status(frame, zone)
   end
   frame.lw_robots.caption = text
   local problem = state.problem and "logistic-wifi.robots-" .. state.problem
+  if upgrades.lacks_robots(zone) then problem = "logistic-wifi.upgrade-no-robots" end
   if not problem and not zone.refill and supply.is_short(zone) then problem = "logistic-wifi.refill-needed" end
   frame.lw_problem.caption = problem and { problem } or ""
 end

@@ -9,6 +9,7 @@ local commands = require("scripts.commands")
 local map_view = require("scripts.map_view")
 local jobs = require("scripts.jobs")
 local crosses = require("scripts.crosses")
+local upgrades = require("scripts.upgrades")
 local planner = require("scripts.planner")
 
 -- Replaying researched technologies on a new force raises a completion event for
@@ -78,7 +79,7 @@ local function set_channels(entities, channel)
             end
 
             if (entity.force ~= new_force) then
-                entity.force = new_force
+                upgrades.change_force(entity, new_force)
                 zones.on_channel_changed(entity)
             end
         end
@@ -279,6 +280,10 @@ script.on_event({ defines.events.on_robot_built_entity, defines.events.script_ra
 end)
 script.on_event(defines.events.on_player_deconstructed_area, planner.on_area)
 script.on_event(defines.events.on_cancelled_deconstruction, planner.on_cancelled)
+script.on_event({ defines.events.on_player_start_selected_area, defines.events.on_player_change_selected_area }, planner.on_upgrade_selection)
+script.on_event(defines.events.on_player_cancel_selected_area, planner.on_upgrade_selection_cancelled)
+script.on_event(defines.events.on_marked_for_upgrade, upgrades.on_marked)
+script.on_event(defines.events.on_cancelled_upgrade, upgrades.on_cancelled)
 script.on_event(defines.events.on_entity_cloned, function(event) zones.on_cloned(event.source, event.destination) end)
 script.on_event(defines.events.on_object_destroyed, function(event)
     zones.on_destroyed(event.useful_id)
@@ -383,5 +388,14 @@ remote.add_interface("logistic-wifi", {
     cancel_deconstruct_area = function(surface, area, force_name)
         surface.cancel_deconstruct_area({ area = area, force = force_name })
         planner.unmark(surface, area, force_name)
+    end,
+    --- Označí bedny Wi-Fi v ploše k vylepšení, nebo označení zruší.
+    --- @param surface LuaSurface
+    --- @param area BoundingBox
+    --- @param force_name string strana hráče
+    --- @param item LuaItemStack plánovač vylepšení
+    --- @param cancel boolean|nil
+    upgrade_area = function(surface, area, force_name, item, cancel)
+        planner.upgrade(surface, area, force_name, cancel == true, item, {})
     end,
 })

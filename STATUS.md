@@ -41,23 +41,24 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   Číslo je v panelu zamčené, odemkne ho tužka i s vysvětlením, jak po ruční přestavbě připojit bedny. Ověřeno testy.
 - Wi-Fi na mapě (`scripts/map_view.lua`): barevné oblasti s číslem a jménem, každý hráč je přepíná tlačítkem v liště zkratek.
   Ověřeno testy a snímky mapy.
-- Task 6, první část: červený křížek na bourání převzatém Wi-Fi (`scripts/crosses.lua`), stejný jako od hry. Ověřeno testy
-  (vanilla i Space Age) a snímkem ze hry vedle původních křížků.
+- Task 6 plánu: červený křížek na bourání převzatém Wi-Fi (`scripts/crosses.lua`) a plánovač vylepšení na bednách s číslem
+  (`scripts/planner.lua`, `scripts/upgrades.lua`). Ověřeno testy (vanilla i Space Age) a skutečnou myší ve hře.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Task 6 z `docs/plans/2026-12-30-wifi-v0.1.md`, zbývá plánovač vylepšení na bednách s číslem: čeká na rozhodnutí uživatele (zjištění níže).
+1. Task 7 z `docs/plans/2026-12-30-wifi-v0.1.md` (vydání).
 2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
    Tip o mapě už ve hře je, do návodu ho ještě doplnit.
 
 ## Otevřené otázky / slepé uličky
 
 - Před vydáním: snímky a GIF pro mod portál se sbírají v `docs/portal/`; doplnit další po taskech 3–6 a vyrobit vlastní `graphics/tech.png`.
-- Plánovač vylepšení na bedny s číslem nedosáhne a hra výběr plochy modu neohlásí (obdoba `on_player_deconstructed_area` není).
-  Zkoušeno ve hře: `send_pre_selection_events = true` na `upgrade-planner` hlásí plochu při tažení, ale ne puštění tlačítka.
-  `surface.upgrade_area` s force Wi-Fi funguje; bednu pak vylepší stavební roboti Wi-Fi a číslo i požadavky zůstanou.
-  `order_upgrade` s force hráče u bedny s číslem vrací false.
+- Výběr plochy plánovačem vylepšení hra modu neohlásí. Mod proto zapíná `send_pre_selection_events` na `upgrade-planner` a značí
+  bedny průběžně při tažení; puštění tlačítka se nepozná, v multiplayeru hra tyto události nezaručuje. Ctrl+Z nejspíš nefunguje.
+  Duchy převzaté Wi-Fi plánovač vylepšení nezmění.
+- Bedny z jiných modů: číslo dostane vše typu `logistic-container`/`infinity-container`, i větší (zkoušena vlastní 4 × 4).
+  Obyčejné bedny (`container`) v logistické síti nejsou. Skutečné mody se sklady vyzkoušet v tasku 7.
 - Čtení zásob Wi-Fi na drát zůstává na hráči (vysílač, výchozí vypnuto), popsat v nápovědě; testem ověřeno, že vysílač i roboport čtou jen svou síť
   (do „Roboporty v síti“ se vysílači počítají i skryté dílky oblasti). Odloženo:
   čtení přes nabíječku, která příkazy nečte a stačilo by jí povolit drát.

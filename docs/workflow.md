@@ -63,8 +63,11 @@ věci označené k bourání. Hodnota je priorita.
   i věci z jejích aktivně nabízejících beden.
 - Hotová budova patří hráči. Roboporty, vysílače a nabíječky bourá vždy pole.
 - Plánovač bourání funguje i na bedny s číslem a na převzatou práci. Po zrušení bourání se bedně vrátí její číslo.
-- Bourání převzaté Wi-Fi nemá na budově červený křížek, označení je vidět jen po najetí myší.
-- Opravy poškozených budov a vylepšování (upgrade) dělá dál jen pole.
+- Bourání převzaté Wi-Fi má na budově stejný červený křížek jako bourání v poli.
+- Plánovač vylepšení funguje i na bedny s číslem. Vylepší je stavební roboti jejich Wi-Fi, novou bednu si vysílač objedná
+  z pole a starou tam vrátí. Číslo, požadavky i obsah zůstanou. Když Wi-Fi nemá stavební roboty, panel vysílače to napíše.
+  Bedny se značí už během tažení; zmenšení plochy, Shift nebo zrušení výběru označení vrátí. Vysílač a nabíječka se nevylepšují.
+- Opravy poškozených budov a vylepšování všeho ostatního dělá dál jen pole.
 
 ## Wi-Fi na mapě
 

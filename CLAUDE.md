@@ -20,8 +20,8 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 - `logistic-wifi/scripts/zones.lua` – evidence vysílačů a přidělování sítí; nová runtime logika patří do `scripts/`
 - `logistic-wifi/scripts/area.lua` – výpočet oblasti (čistá logika), `area_gui.lua` – panel a obrys, `prototypes/area_cell.lua` – dílky
 - `logistic-wifi/scripts/commands.lua` – čtení signálů po skupinách zón, `robots.lua` – půjčování a vracení robotů
-- `logistic-wifi/scripts/jobs.lua` – stavění a bourání podle priority (dočasná změna force), `planner.lua` – plánovač bourání hráče,
-  `crosses.lua` – červené křížky převzatého bourání
+- `logistic-wifi/scripts/jobs.lua` – stavění a bourání podle priority (dočasná změna force), `planner.lua` – plánovač bourání a vylepšení hráče,
+  `crosses.lua` – červené křížky převzatého bourání, `upgrades.lua` – čekající vylepšení beden s číslem
 - `logistic-wifi/scripts/blueprints.lua` – čísla v blueprintech a na duchách (tag `lw`), přidělení nového čísla po vložení
 - `logistic-wifi/scripts/number_tool.lua` – Wi-Fi ovladač s kalkulačkou, `badges.lua` – barevné oblasti, rámečky a čísla; pravidla čísel jsou v `zones.lua`
 - `logistic-wifi/scripts/map_view.lua` – oblasti a jména na mapě, přepínač `prototypes/map_shortcut.lua`; změny hlásí `zones.lua` (`on_changed`)

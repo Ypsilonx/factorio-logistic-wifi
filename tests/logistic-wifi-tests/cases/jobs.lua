@@ -146,4 +146,44 @@ return {
       owned("vysílač po zrušení", ctx.tx, "player.channel." .. ctx.number)
     end } },
   },
+  {
+    -- Chrání: ztrátu čísla a požadavků při vylepšení, starou bednu viset na robotovi a bednu vylepšenou navzdory zrušení
+    name = "plánovač vylepší bednu s číslem roboty Wi-Fi, bedna přijde z pole a stará se tam vrátí",
+    setup = function(ctx)
+      field.scene(ctx, "lw-jobs-upgrade")
+      ctx.number = api("get_channel", ctx.tx)
+      ctx.tx.insert({ name = "construction-robot", count = 3 })
+      ctx.source = field.build(ctx, "storage-chest", 3.5, 5.5)
+      ctx.source.insert({ name = "buffer-chest", count = 5 })
+      ctx.chest, ctx.kept = field.build(ctx, "requester-chest", 9.5, 3.5), field.build(ctx, "requester-chest", 10.5, 3.5)
+      ctx.chest.get_requester_point().add_section().set_slot(1,
+        { value = { type = "item", name = "iron-plate", quality = "normal", comparator = "=" }, min = 50 })
+      for _, chest in pairs({ ctx.chest, ctx.kept }) do api("set_channel", chest, ctx.number) end
+      local inventory = game.create_inventory(1)
+      local planner = inventory[1]
+      planner.set_stack("upgrade-planner")
+      planner.set_mapper(1, "from", { type = "entity", name = "requester-chest" })
+      planner.set_mapper(1, "to", { type = "entity", name = "buffer-chest" })
+      api("upgrade_area", ctx.surface, { { 9, 3 }, { 11, 4 } }, "player", planner)
+      if not (ctx.chest.to_be_upgraded() and ctx.kept.to_be_upgraded()) then error("bedny nejsou označené") end
+      api("upgrade_area", ctx.surface, { { 10.2, 3.2 }, { 10.8, 3.8 } }, "player", planner, true)
+      if ctx.kept.to_be_upgraded() then error("označení nejde zrušit") end
+      -- Změna čísla nesmí čekající vylepšení ztratit
+      api("renumber", ctx.tx, 28)
+      if not ctx.chest.to_be_upgraded() then error("změna čísla vylepšení zrušila") end
+      inventory.destroy()
+    end,
+    steps = {
+      { ticks = 100, limit = 2500, ready = function(ctx) return ctx.source.get_item_count("requester-chest") == 1 end, run = function(ctx)
+        local new = ctx.surface.find_entity("buffer-chest", { 9.5, 3.5 })
+        if not new then error("bedna není vylepšená") end
+        owned("vylepšená bedna", new, "player.channel.28")
+        local filter = new.get_requester_point().filters[1]
+        if not (filter and filter.name == "iron-plate" and filter.count == 50) then error("požadavek bedny se ztratil") end
+        if not ctx.kept.valid then error("vylepšila se i bedna se zrušeným označením") end
+        if ctx.source.get_item_count("requester-chest") ~= 1 then error("stará bedna se nevrátila do pole") end
+        if ctx.source.get_item_count("buffer-chest") ~= 4 then error("z pole odešel jiný počet beden") end
+      end },
+    },
+  },
 }

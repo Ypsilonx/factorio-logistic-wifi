@@ -4,6 +4,7 @@
 local channels = require("control.channels")
 local hidden = require("scripts.hidden")
 local jobs = require("scripts.jobs")
+local upgrades = require("scripts.upgrades")
 
 local M = {}
 
@@ -167,16 +168,17 @@ end
 --- Bez skladu by robot s nákladem zůstal viset. Má-li Wi-Fi vlastní skladovou bednu, nechá se práce na ní.
 --- @param zone WifiZone
 --- @param network LuaLogisticNetwork síť zóny
-local function update_salvage(zone, network)
+--- @param working boolean staví, bourá nebo vylepšuje se
+local function update_salvage(zone, network, working)
   local stores = zone.stores
   if stores.salvage then
     move(stores.salvage, stores.outlet)
     local empty = stores.salvage.get_inventory(defines.inventory.chest).is_empty()
-    if empty and not zone.priorities and not has_cargo(network) then
+    if empty and not working and not has_cargo(network) then
       stores.salvage.destroy()
       stores.salvage = nil
     end
-  elseif zone.priorities and #network.storage_points == 0 then
+  elseif working and #network.storage_points == 0 then
     stores.salvage = zone.entity.surface.create_entity({
       name = hidden.STORE_PREFIX .. "salvage", position = zone.entity.position, force = zone.entity.force,
     })
@@ -185,7 +187,7 @@ local function update_salvage(zone, network)
 end
 
 --- Jeden krok zásobování: převezme dovezené, vrátí přebytek a upraví objednávku.
---- Uzavřená Wi-Fi (bez zone.refill) bednám nic neobjednává a vrátí i to, co ještě přiletí. Materiál na převzaté duchy
+--- Uzavřená Wi-Fi (bez zone.refill) bednám nic neobjednává a vrátí i to, co ještě přiletí. Materiál na převzaté duchy a vylepšení
 --- se objednává vždy, jinak by je nikdo nepostavil.
 --- Objednávka = chybí − volné v zóně. Zboží na cestě do vysílače odečítá engine sám, proto se nic neobjedná dvakrát.
 --- @param zone WifiZone
@@ -198,10 +200,14 @@ function M.update(zone)
     return
   end
   move(stores.intake, stores.outlet)
-  update_salvage(zone, network)
+  -- Bez stavebních robotů by nová bedna jen ležela ve vysílači.
+  local upgrading = network.all_construction_robots > 0 and upgrades.pending(network) or {}
+  update_salvage(zone, network, zone.priorities ~= nil or #upgrading > 0)
 
   local missing = zone.refill and shortages(network) or {}
-  jobs.materials(zone, function(name, quality, count) add(missing, name, quality, count) end)
+  local function need(name, quality, count) add(missing, name, quality, count) end
+  jobs.materials(zone, need)
+  upgrades.materials(upgrading, need)
   local surplus = available({ stores.outlet.get_logistic_point(defines.logistic_member_index.logistic_container) })
   for key, entry in pairs(surplus) do entry.count = entry.count - (missing[key] and missing[key].count or 0) end
   move(stores.outlet, stores.back, surplus)

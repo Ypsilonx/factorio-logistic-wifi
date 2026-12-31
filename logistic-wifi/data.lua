@@ -87,6 +87,9 @@ data:extend{
     channelChanger,
     channelChangerShortcut
 }
+-- Hra modu výběr plochy plánovačem vylepšení neohlásí; z průběžných událostí ho čte scripts/planner.lua.
+data.raw["upgrade-item"]["upgrade-planner"].send_pre_selection_events = true
+
 require("prototypes.transmitter")
 require("prototypes.charger")
 require("prototypes.area_cell")

@@ -6,8 +6,10 @@ data:extend({
     {
         type = "technology",
         name = "logistic-channels",
-        icon_size = 150,
-        icon = "__logistic-wifi__/graphics/tech.png",
+        icons = {
+            {icon = "__logistic-wifi__/graphics/technology/transmitter.png", icon_size = 256},
+            {icon = "__logistic-wifi__/graphics/icons/channel-changer-shortcut-x32-white.png", icon_size = 32, scale = 1.5, shift = {40, 40}},
+        },
         effects = {
             {
                 type = "nothing",

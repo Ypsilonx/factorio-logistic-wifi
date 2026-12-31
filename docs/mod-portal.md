@@ -10,14 +10,27 @@ Enjoying the mod? You can support its development:
 
 [![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/ypsilonx)
 
+## Quick start
+
+1. Research Logistic Wi-Fi and build a transmitter inside your roboport field.
+2. Ask for robots in the transmitter window. They fly in from your roboports.
+3. Turn on "Refill from the main field".
+4. Take the Wi-Fi remote, click the transmitter, then click the requester chests it should serve.
+
+More in Tips and tricks in the game and in the [guide](https://github.com/Ypsilonx/factorio-logistic-wifi/blob/main/docs/user-guide.en.md).
+
 ## Features
 
 - Up to 50 separate networks per force, in the same area.
 - Every transmitter has a number. Click chests with the Wi-Fi remote and enter it, or click the transmitter first to pick it up.
 - The area of a transmitter is any rectangle, set in its window or by circuit signals (width, height, shift right, shift down).
+- Robots are borrowed from the main field on request, by hand or by a circuit signal, and return when no longer needed.
+- Refilling from the main field on demand. Without it the network is closed.
 - Building and deconstruction by priority: two circuit signals let a Wi-Fi take over ghosts and deconstruction in its area.
 - Name a network, with icons if you like, to remember what it does.
 - The map shows every network area with its number and name. Toggle it with a shortcut.
+- Deconstruction and upgrade planners work on numbered chests, and blueprints keep the whole setup.
+- Logistic chests and warehouses of other mods can join a network. Tested with Warehousing, AAI Containers, Wide Chests Logistic, Bob's Logistics and Pyanodon.
 - Robot and inserter research bonuses apply to every network.
 - Switches over saves from Logistic Network Channels and its 2.1 fork. Back up your save first.
 

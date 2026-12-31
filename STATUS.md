@@ -43,22 +43,26 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   Ověřeno testy a snímky mapy.
 - Task 6 plánu: červený křížek na bourání převzatém Wi-Fi (`scripts/crosses.lua`) a plánovač vylepšení na bednách s číslem
   (`scripts/planner.lua`, `scripts/upgrades.lua`). Ověřeno testy (vanilla i Space Age) a skutečnou myší ve hře.
+- Task 7 plánu, vše kromě publikace: tipy ve hře a návod česky i anglicky, text na portál, vlastní ikona převzatého výzkumu,
+  výkonový test (`docs/development.md`), testy s cizími mody (sklady, Bob, Pyanodon) a revize kódu. Opraveno: výkonové
+  špičky, výzkum dřív než suroviny u overhaulů, hláška o limitu při založení hry, vysílače po snížení limitu.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Task 7 z `docs/plans/2026-12-30-wifi-v0.1.md` (vydání).
-2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
-   Tip o mapě už ve hře je, do návodu ho ještě doplnit.
+1. Uživatel projde ruční kontrolu v `docs/development.md` a schválí texty.
+2. Publikace na portál (`tools/publish.sh --new`, nejdřív `--dry-run`) jen na výslovný pokyn; jméno modu je pak neměnné.
+   Předtím nahrát repo na GitHub, popis na portálu odkazuje na návod.
 
 ## Otevřené otázky / slepé uličky
 
-- Před vydáním: snímky a GIF pro mod portál se sbírají v `docs/portal/`; doplnit další po taskech 3–6 a vyrobit vlastní `graphics/tech.png`.
+- Snímky a GIF pro mod portál jsou v `docs/portal/`; chybí snímek stavění podle priority a mapy.
 - Výběr plochy plánovačem vylepšení hra modu neohlásí. Mod proto zapíná `send_pre_selection_events` na `upgrade-planner` a značí
   bedny průběžně při tažení; puštění tlačítka se nepozná, v multiplayeru hra tyto události nezaručuje. Ctrl+Z nejspíš nefunguje.
   Duchy převzaté Wi-Fi plánovač vylepšení nezmění.
 - Bedny z jiných modů: číslo dostane vše typu `logistic-container`/`infinity-container`, i větší (zkoušena vlastní 4 × 4).
-  Obyčejné bedny (`container`) v logistické síti nejsou. Skutečné mody se sklady vyzkoušet v tasku 7.
+  Obyčejné bedny (`container`) v logistické síti nejsou. Se skutečnými mody ověřeno v testech;
+  slučování beden ve WideChestsLogistic na bednách s číslem ne.
 - Čtení zásob Wi-Fi na drát zůstává na hráči (vysílač, výchozí vypnuto), popsat v nápovědě; testem ověřeno, že vysílač i roboport čtou jen svou síť
   (do „Roboporty v síti“ se vysílači počítají i skryté dílky oblasti). Odloženo:
   čtení přes nabíječku, která příkazy nečte a stačilo by jí povolit drát.

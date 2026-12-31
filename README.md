@@ -3,6 +3,8 @@
 Mod do Factoria 2.1: rozdělí překrývající se pole roboportů na samostatné logistické sítě. Každá síť má vlastní
 roboporty, bedny a roboty.
 
+Návod pro hráče: [česky](docs/user-guide.md), [anglicky](docs/user-guide.en.md).
+
 ## Vývoj
 
 - `bash tools/link-mod.sh` – propojí rozpracovaný mod do složky modů hry (pro ruční hraní)

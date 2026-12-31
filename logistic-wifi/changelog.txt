@@ -11,6 +11,7 @@ Date: 2026-12-30
     - The transmitter panel shows its robots, the received signals and why nothing is happening.
     - Two circuit signals (Wi-Fi: build, Wi-Fi: deconstruct) let a Wi-Fi take over ghosts and deconstruction in its area. The higher value wins where areas overlap.
     - The deconstruction planner also works on chests, chargers and transmitters with a Wi-Fi number.
+    - The upgrade planner also works on chests with a Wi-Fi number. Construction robots of that Wi-Fi do the upgrade; the chest keeps its number and requests.
     - A Wi-Fi network is closed by default. Turn on "Refill from the main field" to let the transmitter order what its chests are missing.
     - Every transmitter has a number, the main field is always 0. Hovering a transmitter or its chest shows the number.
     - Wi-Fi remote: click chests and enter a number, or click a transmitter first to pick up its number. Right click returns chests to the main field.
@@ -20,10 +21,13 @@ Date: 2026-12-30
     - Blueprints and copy-paste keep the Wi-Fi settings. A pasted transmitter gets a new number and its chests follow it.
     - Every Wi-Fi has its own color. Hovering a transmitter or its chest fills the area and frames the buildings of that Wi-Fi.
     - Added the Wi-Fi charger, a small building that charges the robots of the network it stands in.
-    - Added Tips and tricks entries.
+    - Added Tips and tricks entries with a step by step start.
     - Added the "logistic-wifi" remote interface.
   Changes:
     - The channel windows with a slider were replaced by the Wi-Fi remote and the transmitter panel.
     - The default limit of networks is now 30.
+  Compatibility:
+    - Logistic chests and warehouses of other mods can join a Wi-Fi. Tested with Warehousing, AAI Containers, Wide Chests Logistic, Bob's Logistics and Pyanodon.
+    - The research waits for the technologies that unlock its ingredients when an overhaul mod moves them.
   Locale:
     - Added Czech translation.

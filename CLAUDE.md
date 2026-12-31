@@ -14,7 +14,9 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 
 - `logistic-wifi/control.lua` – převzatá runtime logika: přepínání kanálů, synchronizace bonusů, události
 - `logistic-wifi/control/` – `channels` (jména forces)
-- `logistic-wifi/data.lua`, `settings.lua` – výzkum, nástroj na přepínání, nastavení
+- `logistic-wifi/data.lua`, `settings.lua` – výzkum, nástroj na přepínání, nastavení; `data-final-fixes.lua` + `prototypes/research.lua`
+  – předpoklady výzkumu podle surovin (overhaul mody)
+- `docs/user-guide.md`, `docs/user-guide.en.md`, tipy v `locale/` – nápověda pro hráče, měnit vždy v obou jazycích
 - `logistic-wifi/prototypes/` – `transmitter` (vysílač), `transmitter_sprites` (generuje Blender skript, needitovat), `signals`
   (signály oblasti, ikony kreslí `tools/signal_icons.py`), `tips`
 - `logistic-wifi/scripts/zones.lua` – evidence vysílačů a přidělování sítí; nová runtime logika patří do `scripts/`
@@ -28,7 +30,7 @@ Doména: factorio-mod – obecná pravidla domény jsou ve skillu, tady se neopa
 - `logistic-wifi/scripts/supply.lua` – zásobování přes skryté bedny `logistic-wifi-store-*`; pomocné entity pozná `hidden.is_hidden`
 - Oblast = neviditelné dílky `logistic-wifi-cell-<strana>`; při procházení roboportů sítě je vynechat (`hidden.is_hidden`)
 - `blender/` – model a render vysílače (`build_sprites.py`, tvar `lw_model.py`, kamera `camera.toml`)
-- `tests/unit/`, `tests/logistic-wifi-tests/` – jednotkové a headless integrační testy; log prefix `LW`
+- `tests/unit/`, `tests/logistic-wifi-tests/` – jednotkové a headless integrační testy; log prefix `LW`; `tests/perf/` – výkonový scénář
 - `tools/ui-check/` – proklikání modu ve vlastním okně hry skutečnou myší a snímky
 - `docs/development.md` – příkazy, laditelné hodnoty, kontrola před vydáním; `docs/mod-portal.md` – text na portál
 - `docs/workflow.md` – cílové chování z pohledu hráče; při změně chování ho aktualizovat

@@ -1,4 +1,4 @@
-Split one roboport field into several logistic networks that may overlap. Every roboport, chest and robot belongs to exactly one network, so robots of one network never touch the chests of another.
+Split one roboport field into several logistic networks that may overlap. Every roboport, chest and robot belongs to exactly one network, so robots of one network never touch the chests of another. Your mall, production and walls each get their own robots, without leaving gaps between roboports.
 
 ![Two overlapping networks, each moves only its own items](https://raw.githubusercontent.com/Ypsilonx/factorio-logistic-wifi/main/docs/portal/tip-overview.gif)
 

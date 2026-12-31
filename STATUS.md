@@ -41,19 +41,23 @@ Verze 0.1: Wi-Fi zóny uvnitř roboportího pole řízené signály (podrobně v
   Číslo je v panelu zamčené, odemkne ho tužka i s vysvětlením, jak po ruční přestavbě připojit bedny. Ověřeno testy.
 - Wi-Fi na mapě (`scripts/map_view.lua`): barevné oblasti s číslem a jménem, každý hráč je přepíná tlačítkem v liště zkratek.
   Ověřeno testy a snímky mapy.
+- Task 6, první část: červený křížek na bourání převzatém Wi-Fi (`scripts/crosses.lua`), stejný jako od hry. Ověřeno testy
+  (vanilla i Space Age) a snímkem ze hry vedle původních křížků.
 - GitHub: https://github.com/Ypsilonx/factorio-logistic-wifi (veřejný).
 
 ## Další krok
 
-1. Task 6 z `docs/plans/2026-12-30-wifi-v0.1.md`: červený křížek u převzatého bourání a plánovač vylepšení na bednách s číslem.
+1. Task 6 z `docs/plans/2026-12-30-wifi-v0.1.md`, zbývá plánovač vylepšení na bednách s číslem: čeká na rozhodnutí uživatele (zjištění níže).
 2. **Nápověda pro hráče, vždy česky i anglicky** (před vydáním, seznam témat je v tasku 7 plánu): tipy ve hře a uživatelský návod.
    Tip o mapě už ve hře je, do návodu ho ještě doplnit.
 
 ## Otevřené otázky / slepé uličky
 
 - Před vydáním: snímky a GIF pro mod portál se sbírají v `docs/portal/`; doplnit další po taskech 3–6 a vyrobit vlastní `graphics/tech.png`.
-- Opravy a vylepšování (upgrade) dělá jen pole; na bedny s číslem plánovač vylepšení nejspíš nedosáhne (doladit v tasku 6).
-- Bourání převzaté Wi-Fi nemá červený křížek (hra ho kreslí jen force hráče); rozhodnuto dokreslit v tasku 6.
+- Plánovač vylepšení na bedny s číslem nedosáhne a hra výběr plochy modu neohlásí (obdoba `on_player_deconstructed_area` není).
+  Zkoušeno ve hře: `send_pre_selection_events = true` na `upgrade-planner` hlásí plochu při tažení, ale ne puštění tlačítka.
+  `surface.upgrade_area` s force Wi-Fi funguje; bednu pak vylepší stavební roboti Wi-Fi a číslo i požadavky zůstanou.
+  `order_upgrade` s force hráče u bedny s číslem vrací false.
 - Čtení zásob Wi-Fi na drát zůstává na hráči (vysílač, výchozí vypnuto), popsat v nápovědě; testem ověřeno, že vysílač i roboport čtou jen svou síť
   (do „Roboporty v síti“ se vysílači počítají i skryté dílky oblasti). Odloženo:
   čtení přes nabíječku, která příkazy nečte a stačilo by jí povolit drát.

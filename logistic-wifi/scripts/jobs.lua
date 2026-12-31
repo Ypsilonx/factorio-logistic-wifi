@@ -3,6 +3,7 @@
 --- Přesouvá se jen práce, na které ještě žádný robot nepracuje.
 local area = require("scripts.area")
 local channels = require("control.channels")
+local crosses = require("scripts.crosses")
 
 local M = {}
 
@@ -57,6 +58,7 @@ end
 
 --- Vrátí práci poli.
 local function give_back(zone, entity)
+  crosses.hide(entity)
   transfer(entity, zone.force_name, (channels.parse_force_name(zone.force_name)))
   local home = entity.unit_number and M.homes()[entity.unit_number]
   if home and home.number == 0 then storage.homes[entity.unit_number] = nil end
@@ -113,6 +115,7 @@ local function claim(zone, kind, priority, list)
         if (owner == holder or owner == "neutral") and is_waiting(kind, entity, holder) then
           transfer(entity, holder, zone.force_name)
           list[#list + 1] = entity
+          if kind == "deconstruct" then crosses.show(entity, holders[1]) end
           if kind == "deconstruct" and entity.unit_number and owner ~= "neutral" then
             local homes = M.homes()
             homes[entity.unit_number] = homes[entity.unit_number] or { entity = entity, number = 0 }

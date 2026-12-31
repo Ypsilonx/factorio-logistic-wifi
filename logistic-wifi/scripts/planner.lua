@@ -1,6 +1,7 @@
 --- Plánovač bourání v ruce hráče. Hra s ním dosáhne jen na budovy hráčovy force, ne na bedny s číslem ani na práci
 --- převzatou Wi-Fi; tady se výběr hráče uplatní i na ně.
 local channels = require("control.channels")
+local crosses = require("scripts.crosses")
 local jobs = require("scripts.jobs")
 local zones = require("scripts.zones")
 
@@ -93,6 +94,7 @@ end
 --- Bourání je zrušené: budova se vrátí, kam patřila. Číslo vysílače mohl mezitím dostat jiný.
 function M.on_cancelled(event)
   local entity = event.entity
+  crosses.hide(entity)
   local home = entity.unit_number and jobs.homes()[entity.unit_number]
   if not home then return end
   storage.homes[entity.unit_number] = nil

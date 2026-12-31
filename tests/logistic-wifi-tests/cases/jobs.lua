@@ -23,6 +23,15 @@ local function owned(what, entity, force)
   if actual ~= force then error(what .. " patří " .. actual .. ", čekáno " .. force) end
 end
 
+--- Počet červených křížků modu na entitě.
+local function crosses(entity)
+  local count = 0
+  for _, object in pairs(rendering.get_all_objects("logistic-wifi")) do
+    if object.type == "sprite" and object.target.entity == entity then count = count + 1 end
+  end
+  return count
+end
+
 --- Najde postavenou budovu hráče.
 local function built(ctx, name, x, y)
   local entity = ctx.surface.find_entity(name, { x, y })
@@ -111,6 +120,7 @@ return {
       api("set_channel", ctx.chest, ctx.number)
       ctx.wall = field.build(ctx, "stone-wall", 14.5, 5.5)
       ctx.ghost = ghost(ctx, "stone-furnace", 15, -4)
+      ctx.tree = ctx.surface.create_entity({ name = "tree-01", position = { 11.5, 5.5 }, force = "neutral" })
       ctx.area = { { 9, 3 }, { 15, 6 } }
       api("deconstruct_area", ctx.surface, ctx.area, "player")
       if not (ctx.chest.to_be_deconstructed() and ctx.wall.to_be_deconstructed()) then error("bourání neoznačeno") end
@@ -120,8 +130,12 @@ return {
     end,
     steps = { { ticks = 75, run = function(ctx)
       for what, entity in pairs({ ["zeď"] = ctx.wall, bedna = ctx.chest, duch = ctx.ghost }) do owned(what, entity, wifi(ctx.tx)) end
+      for what, entity in pairs({ ["zdi"] = ctx.wall, ["bedně"] = ctx.chest, stromu = ctx.tree }) do
+        if crosses(entity) ~= 1 then error("křížků na " .. what .. ": " .. crosses(entity)) end
+      end
       api("cancel_deconstruct_area", ctx.surface, ctx.area, "player")
       if ctx.chest.to_be_deconstructed() or ctx.wall.to_be_deconstructed() then error("bourání se nezrušilo") end
+      if crosses(ctx.wall) + crosses(ctx.chest) + crosses(ctx.tree) > 0 then error("křížek po zrušení bourání zůstal") end
       owned("zeď po zrušení", ctx.wall, "player")
       owned("bedna po zrušení", ctx.chest, "player.channel." .. ctx.number)
       api("deconstruct_area", ctx.surface, { { 14, -5 }, { 16, -3 } }, "player")
